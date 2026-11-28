@@ -27,7 +27,7 @@ small { display: block; }
 .masthead span { display: inline-flex; align-items: center; gap: 10px; font-weight: 650; }
 .masthead a, footer a { text-decoration: none; }
 .intro { display: grid; grid-template-columns: 1.6fr 1fr; align-items: center; gap: 8%; padding-block: 48px; border-bottom: 2px solid var(--ink); }
-.years, .period > p, #period-links small, time, #count { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.years, .dates, #period-links small, time, #count { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .years { color: var(--accent); font-size: .9rem; letter-spacing: .08em; }
 h1 { font-size: clamp(2.4rem, 5.3vw, 4.25rem); letter-spacing: -.045em; margin: 6px 0 15px; }
 .lead { max-width: 36em; color: var(--muted); line-height: 1.85; }
@@ -41,21 +41,28 @@ figcaption small, .trace small { color: var(--muted); font: 12px/1.5 var(--sans)
 .layout { display: grid; grid-template-columns: 205px minmax(0, 1fr); gap: 6%; padding-block: 34px 56px; }
 #archive { min-width: 0; grid-column: 2; }
 aside nav { position: sticky; top: 24px; }
-#period-label, .filters label, .related, .entry-name { color: var(--muted); font: 500 .8rem/1.5 var(--sans); }
+#period-label, .related, .entry-name { color: var(--muted); font: 500 .8rem/1.5 var(--sans); }
 #period-label { cursor: pointer; padding-block: 6px; }
 #period-links a { display: block; padding: 9px 0; text-decoration: none; color: var(--ink); font-size: .9rem; }
 #period-links a:hover span { text-decoration: underline; }
 #period-links small { color: var(--accent); font-size: .72rem; }
 .archive-heading h2 { font-size: 1.7rem; }
 #count { color: var(--muted); font-size: .8rem; }
-.filters { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; margin-top: 16px; }
-.filters label { display: grid; gap: 5px; }
-input, select { width: 100%; min-width: 0; height: 42px; padding: 0 10px; border: 1px solid #aebcb0; border-radius: 3px; background: var(--paper); color: var(--ink); font: .87rem var(--sans); }
+#topics, #route { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
+#topics { margin: 14px 0 8px; }
+#topics button { background: transparent; border: 1px solid var(--line); border-radius: 3px; color: var(--ink); padding: 7px 10px; cursor: pointer; font: .85rem var(--sans); }
+#topics button:hover { border-color: var(--accent); }
+#topics button[aria-pressed="true"] { background: var(--accent); color: white; border-color: var(--accent); }
+#route { margin-top: 8px; font-size: .83rem; color: var(--muted); }
+#route a + a::before { content: '›'; color: var(--muted); display: inline-block; margin-right: 8px; }
+#search { width: min(100%, 25rem); margin-top: 12px; height: 40px; padding: 0 10px; border: 1px solid #aebcb0; border-radius: 3px; background: var(--paper); color: var(--ink); font: .87rem var(--sans); }
+.period-summary { margin: 0 0 12px; font-size: .92rem; color: var(--muted); }
+.question { font-weight: 600; }
 #empty, #status { margin-block: 24px; }
 #reset { cursor: pointer; padding: 6px 9px; color: var(--accent); background: var(--wash); border: 1px solid var(--line); }
 
 .period { margin-top: 34px; scroll-margin-top: 16px; }
-.period > p { color: var(--accent); font-size: .78rem; letter-spacing: .04em; }
+.dates { color: var(--accent); font-size: .78rem; letter-spacing: .04em; }
 .period h3 { font-size: 1.45rem; margin: 4px 0 13px; }
 .entry { border-top: 1px solid var(--line); scroll-margin-top: 14px; }
 .entry:last-child { border-bottom: 1px solid var(--line); }
@@ -90,7 +97,7 @@ footer { border-top: 1px solid var(--line); padding-block: 20px 36px; color: var
   figure { padding: 8px 12px; }
   .trace { padding: 4px 0; }
   .trace svg { height: 24px; }
-  .filters { grid-template-columns: 2fr 3fr; gap: 8px; }
+  #topics { gap: 6px; }
   .lead { font-size: .94rem; }
   .period { margin-top: 25px; }
   .entry summary { grid-template-columns: minmax(0, 1fr) 16px; gap: 2px 8px; padding: 12px 2px; }

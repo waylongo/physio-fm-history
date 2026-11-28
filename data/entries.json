@@ -1,343 +1,2466 @@
 {
   "topics": {
-    "表征学习": "哪些特征可以跨任务复用？",
-    "轨迹建模": "给定过去，身体状态会怎样变化？",
-    "任务应用": "模型怎样回答一个具体的健康问题？",
-    "方法评测": "换一组人、任务或对照，结论还成立吗？"
+    "生理信号基础模型": {
+      "description": "从脉搏波、心电、脑电、肌电或运动波形学习可复用的特征。沿这条线看，先问怎样从无标签记录中学习，再问这些特征能否跨人、跨设备和跨任务使用。",
+      "path": [
+        "clocs",
+        "apple-iclr24",
+        "papagei",
+        "ppg-bench"
+      ]
+    },
+    "生理参数基础模型": {
+      "description": "输入是已经提取的指标，例如每分钟的心率、连续血糖读数或每天的步数。重点是从较长记录中刻画个人基线、行为节律及其与健康的关系。",
+      "path": [
+        "lsm",
+        "lsm2",
+        "wbm",
+        "sensorfm"
+      ]
+    },
+    "生理世界基础模型": {
+      "description": "学习身体状态如何随时间演化。先看只给定历史时能预测多远，再看加入运动、饮食或治疗条件后能否模拟不同轨迹。干预是否有效，还需要独立证据。",
+      "path": [
+        "p-nazaret2022",
+        "gluformer",
+        "healthformer",
+        "rethink-wm",
+        "sensorwm"
+      ]
+    },
+    "Agent": {
+      "description": "把个人记录、分析工具和领域知识组织起来，完成问答、解释、计划或随访。早期的读数模型提供参照，后续工作逐步加入工具调用、记忆和对执行结果的评估。",
+      "path": [
+        "health-llm",
+        "phia",
+        "pha",
+        "weqa",
+        "diabagent"
+      ]
+    }
   },
   "periods": [
     {
       "id": "e0",
       "dates": "2019.01 — 2023.11",
-      "title": "从专用模型出发",
+      "title": "从单项任务到可复用表征",
       "entries": [
         {
           "id": "p-hannun2019",
           "date": "2019-01",
-          "topic": "任务应用",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
           "name": "Hannun 等 · 单导联心电",
           "title": "从一段心电辨认 12 类心律",
+          "question": "可穿戴/动态心电能否由深度网络读到心内科医生的水平？",
           "method": "研究者用超过 9 万段带有心律标签的单导联心电图（ECG）训练分类器，再用心脏科医生独立标注的数据检验结果。",
           "reading": "这项研究提供了一个起点。每段波形都有指定的预测目标。要用同类记录研究别的问题，怎样减少重新标注的工作量？",
           "related": [
-            "clocs"
+            "clocs",
+            "ecg-fm"
           ],
-          "source": "Cardiologist-level arrhythmia detection and classification in ambulatory electrocardiograms using a deep neural network",
-          "url": "https://doi.org/10.1038/s41591-018-0268-3"
+          "sources": [
+            {
+              "label": "Cardiologist-level arrhythmia detection and classification in ambulatory electrocardiograms using a deep neural network",
+              "url": "https://doi.org/10.1038/s41591-018-0268-3"
+            }
+          ]
+        },
+        {
+          "id": "huawei-heart",
+          "date": "2019-09",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
+          "name": "华为心脏研究",
+          "title": "用腕部脉搏波在人群中筛查房颤",
+          "question": "能否用佩戴设备测得的光电容积脉搏波（PPG），在人群中筛查房颤？",
+          "method": "187,912 名使用华为/荣耀 PPG 设备的参与者；对疑似房颤者随访确诊。论文报告 PPG 信号的阳性预测值为 91.6%，随访的 262 人中 227 人确诊。",
+          "reading": "与同年的 Apple Heart Study 对照，可以比较两项研究如何从日常佩戴中发现疑似房颤，以及如何安排后续复核。",
+          "related": [
+            "p-ahs2019"
+          ],
+          "sources": [
+            {
+              "label": "Mobile Photoplethysmographic Technology to Detect Atrial Fibrillation (Huawei Heart Study)",
+              "url": "https://doi.org/10.1016/j.jacc.2019.08.019"
+            },
+            {
+              "label": "PubMed",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/31487545/"
+            }
+          ]
+        },
+        {
+          "id": "p-ahms2019",
+          "date": "2019-09",
+          "topic": "生理参数基础模型",
+          "kind": "数据资源",
+          "name": "Apple Heart and Movement Study",
+          "title": "用长期研究队列连接心脏和运动记录",
+          "question": "心率与步速、爬楼等活动信号，和心脏健康之间有什么关系？",
+          "method": "2019-09-10 宣布通过 Research App 开展的大型纵向研究，持续收集参与者手表与手机的心脏和运动数据。2019-11-14 Research App 上线，这项研究开放报名。",
+          "reading": "队列中的长期记录后来用于脉搏波、心电、加速度和行为指标的预训练。比较这些论文时，可以观察同一数据来源怎样支持不同时间尺度的任务。",
+          "related": [
+            "apple-iclr24",
+            "apple-accel",
+            "wbm"
+          ],
+          "sources": [
+            {
+              "label": "Apple Heart and Movement Study（Apple Research App 三项研究之一）",
+              "url": "https://www.apple.com/newsroom/2019/09/apple-announces-three-groundbreaking-health-studies/"
+            },
+            {
+              "label": "2019-11-14 开放报名",
+              "url": "https://www.apple.com/newsroom/2019/11/apple-launches-three-innovative-studies-today-in-the-new-research-app/"
+            }
+          ]
+        },
+        {
+          "id": "p-ahs2019",
+          "date": "2019-11",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
+          "name": "Apple Heart Study",
+          "title": "在日常佩戴中检验房颤提醒",
+          "question": "手表用光电容积脉搏波（PPG）检测到脉搏不规则时，后续心电记录会发现什么？",
+          "method": "8 个月招募 419,297 人；收到提醒者寄送心电贴片复核，并评估阳性预测值。",
+          "reading": "这项研究提供了远程筛查的验证范例。后来为苹果多项预训练工作提供数据的 Apple Heart and Movement Study 是另一项独立队列。",
+          "related": [
+            "huawei-heart"
+          ],
+          "sources": [
+            {
+              "label": "Large-Scale Assessment of a Smartwatch to Identify Atrial Fibrillation (Apple Heart Study)",
+              "url": "https://doi.org/10.1056/NEJMoa1901183"
+            }
+          ]
         },
         {
           "id": "clocs",
           "date": "2020-05",
-          "topic": "表征学习",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
           "name": "CLOCS",
           "title": "让同一患者的心电片段彼此接近",
+          "question": "医院里有大量没有标注的心电，能否不靠标签先学到有用的表征？",
           "method": "同一个人的心电可以在不同时间、不同导联上记录。CLOCS 用这些配对关系训练编码器，让相关片段得到相近的数值表示，再用少量标签训练分类器。",
           "reading": "配对关系本身提供了学习信号。这样，尚未由医生逐段标注的心电也能用于预训练。",
           "related": [
             "apple-iclr24"
           ],
-          "source": "CLOCS: Contrastive Learning of Cardiac Signals Across Space, Time, and Patients",
-          "url": "https://arxiv.org/abs/2005.13249"
+          "sources": [
+            {
+              "label": "CLOCS: Contrastive Learning of Cardiac Signals Across Space, Time, and Patients",
+              "url": "https://arxiv.org/abs/2005.13249"
+            }
+          ]
+        },
+        {
+          "id": "p-cheng2021",
+          "date": "2020-06",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
+          "name": "被试感知对比学习",
+          "title": "用参与者身份组织对比学习的样本",
+          "question": "EEG、ECG 数据集标签噪声大、被试少，被试间差异会拖累模型。",
+          "method": "提出被试特异的对比损失与促进被试不变性的对抗训练，并设计一组时序数据增强。",
+          "reading": "参与者身份可以在训练中扮演不同角色。这项工作试图减少模型对被试差异的依赖，苹果后来的可穿戴研究则把同一人的记录配成正样本。",
+          "related": [
+            "apple-iclr24"
+          ],
+          "sources": [
+            {
+              "label": "Subject-Aware Contrastive Learning for Biosignals",
+              "url": "https://machinelearning.apple.com/research/subject-aware-contrastive-learning"
+            }
+          ]
+        },
+        {
+          "id": "p-miller2020",
+          "date": "2020-08",
+          "topic": "生理世界基础模型",
+          "kind": "论文",
+          "name": "胰岛素与血糖动力学",
+          "title": "用生理方程约束血糖轨迹的预测",
+          "question": "1 型糖尿病的血糖预测，怎样兼顾灵活性和生理上的合理性？",
+          "method": "在已有生物医学模型中引入由序列模型驱动的时变动力学，保留胰岛素敏感性等可解释参数。",
+          "reading": "这项早期动力学研究把学习过程放进有生理约束的系统中。论文报告，约束较少的序列模型在长时预测中有时会给出不合理的轨迹。",
+          "related": [
+            "p-nazaret2022",
+            "apple-hybrid-cv",
+            "gluformer"
+          ],
+          "sources": [
+            {
+              "label": "Learning Insulin-Glucose Dynamics in the Wild",
+              "url": "https://machinelearning.apple.com/research/learning-insulin-glucose-dynamics-in-the-wild"
+            }
+          ]
+        },
+        {
+          "id": "p-spathis2021",
+          "date": "2020-11",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
+          "name": "Spathis 等 · 心率监督",
+          "title": "用心率为日常运动记录提供监督",
+          "question": "自由生活中的可穿戴数据大多没有语义标签，怎样从中学到有生理意义的表征？",
+          "method": "把心率反应作为加速度数据的监督信号，在超过 28 万小时的腕部加速度与心电数据上预训练，再把窗口级嵌入聚合到用户级。",
+          "reading": "把“生理耦合关系本身就是监督”这一想法带进可穿戴领域，也是苹果 ICLR 2024 论文引用的自由生活自监督先例。",
+          "related": [
+            "apple-iclr24",
+            "apple-accel"
+          ],
+          "sources": [
+            {
+              "label": "Self-supervised transfer learning of physiological representations from free-living wearable data",
+              "url": "https://arxiv.org/abs/2011.12121"
+            }
+          ]
+        },
+        {
+          "id": "physiomtl",
+          "date": "2022-03",
+          "topic": "生理参数基础模型",
+          "kind": "论文",
+          "name": "PhysioMTL",
+          "title": "学习每个人的心率变异性昼夜节律",
+          "method": "心率变异性（HRV）会随时段和活动而变化。研究者用多任务回归共享不同参与者的信息，再估计每个人的昼夜节律。",
+          "reading": "这项早期方法给出了个人基线的具体含义。同一个 HRV 值出现在清晨或夜间，相对于这个人通常水平的偏离可以不同。",
+          "related": [
+            "lsm",
+            "hrv-forecast"
+          ],
+          "sources": [
+            {
+              "label": "PhysioMTL: Personalizing Physiological Patterns using Optimal Transport Multi-Task Regression",
+              "url": "https://arxiv.org/abs/2203.12595"
+            }
+          ]
+        },
+        {
+          "id": "oxford-ssl",
+          "date": "2022-06",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
+          "name": "牛津 · 活动识别预训练",
+          "title": "在 70 万人日加速度数据上预训练",
+          "question": "活动识别长期受限于小规模标注数据，跨数据集泛化差。",
+          "method": "在 UK Biobank 70 万人日无标签腕部加速度上做多任务自监督预训练，在多个外部活动识别数据集上评测，并开源预训练模型。",
+          "reading": "在加速度上较早独立证明“大规模无标签 → 跨数据集、跨设备泛化”（预印本 2022-06，早于苹果 ICLR 2024），与苹果的 PPG/ECG 工作是并行的两条腿。2026 年同一团队的 Sensori 把目标从识别动作推进到全表型疾病风险。",
+          "related": [
+            "apple-iclr24",
+            "sensori"
+          ],
+          "sources": [
+            {
+              "label": "Self-supervised learning for human activity recognition using 700,000 person-days of wearable data",
+              "url": "https://doi.org/10.1038/s41746-024-01062-3"
+            },
+            {
+              "label": "arXiv 2206.02909",
+              "url": "https://arxiv.org/abs/2206.02909"
+            }
+          ]
+        },
+        {
+          "id": "latent-temporal-flows",
+          "date": "2022-10",
+          "topic": "生理世界基础模型",
+          "kind": "论文",
+          "name": "Latent Temporal Flows",
+          "title": "在低维状态中预测多种穿戴指标",
+          "method": "研究者把同时观测到的多个指标压缩为随时间变化的低维状态，学习这些状态的概率分布，并在 Apple Heart and Movement Study 的记录上检验多步预测。",
+          "reading": "这是一条从观测历史预测未来的路线。它先处理多个指标之间的依赖关系，后续的动作条件模型还需指定接下来会发生什么。",
+          "related": [
+            "p-ahms2019",
+            "sensorwm"
+          ],
+          "sources": [
+            {
+              "label": "Latent Temporal Flows for Multivariate Analysis of Wearables Data",
+              "url": "https://arxiv.org/abs/2210.07475"
+            }
+          ]
         },
         {
           "id": "p-nazaret2022",
           "date": "2022-12",
-          "topic": "轨迹建模",
+          "topic": "生理世界基础模型",
+          "kind": "论文",
           "name": "Nazaret 等 · 运动心率",
           "title": "估计一个人的心率如何响应运动",
+          "question": "能否用可穿戴数据刻画每个人的心率如何响应运动负荷？",
           "method": "研究者把描述运动负荷与心率关系的生理模型和神经网络结合起来，从既往锻炼记录估计个人参数，再预测这个人在新一次锻炼中的心率变化。",
           "reading": "这是轨迹建模的早期例子。输入里有运动负荷，输出是一段随时间变化的反应。后面的 SensorWM 把类似问题扩展到了数周。",
           "related": [
-            "sensorwm"
+            "sensorwm",
+            "p-miller2020"
           ],
-          "source": "Modeling Heart Rate Response to Exercise with Wearable Data",
-          "url": "https://machinelearning.apple.com/research/modeling-heart-rate"
+          "sources": [
+            {
+              "label": "Modeling Heart Rate Response to Exercise with Wearable Data",
+              "url": "https://machinelearning.apple.com/research/modeling-heart-rate"
+            }
+          ]
+        },
+        {
+          "id": "biot",
+          "date": "2023-05",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
+          "name": "BIOT",
+          "title": "把异构生物信号变成统一“句子”",
+          "question": "EEG、ECG 等生物信号的通道数、长度、缺失各不相同，能否像语言模型那样跨数据集联合预训练？",
+          "method": "把每个通道切成固定长度片段，拼成统一的“生物信号句子”，再加通道嵌入与相对位置嵌入；在 EEG、ECG 与活动传感数据上评测，并公开代码与预训练模型。",
+          "reading": "给出“先统一分词，再跨数据集预训练”的配方。EEG 大模型沿着这条路走下去；它要解决的通道异构问题，后来在可穿戴设备的跨布局迁移中再次出现。",
+          "related": [
+            "biofame",
+            "labram",
+            "apple-passport"
+          ],
+          "sources": [
+            {
+              "label": "BIOT: Cross-data Biosignal Learning in the Wild",
+              "url": "https://arxiv.org/abs/2305.10351"
+            },
+            {
+              "label": "GitHub",
+              "url": "https://github.com/ycq091044/BIOT"
+            }
+          ]
+        },
+        {
+          "id": "google-fewshot",
+          "date": "2023-05",
+          "topic": "Agent",
+          "kind": "论文",
+          "name": "Few-Shot Health Learners",
+          "title": "语言模型能从少量示例中学会读数吗？",
+          "question": "通用 LLM 只读文本，能否直接读心率、步数这类数值序列做健康推断？",
+          "method": "对 LLM 做少样本微调，让它直接接收可穿戴与医疗传感器的生理和行为时序；在心脏信号分析、活动识别、能量消耗计算、压力与心理量表估计等任务上评测。",
+          "reading": "这是健康智能体的前序问题。先检验语言模型能否读取给定数据，再讨论何时需要借助计算工具。",
+          "related": [
+            "health-llm"
+          ],
+          "sources": [
+            {
+              "label": "Large Language Models are Few-Shot Health Learners",
+              "url": "https://arxiv.org/abs/2305.15525"
+            }
+          ]
+        },
+        {
+          "id": "apple-hybrid-cv",
+          "date": "2023-07",
+          "topic": "生理世界基础模型",
+          "kind": "论文",
+          "name": "心血管模拟器",
+          "title": "从脉搏波反推心血管参数",
+          "question": "手腕等外周部位测到的脉搏波，能否反推出心脏和血管的参数？临床标签稀缺，纯物理模型又难解反问题。",
+          "method": "两篇配套工作。SBI 篇把全身一维血流动力学模拟器的反问题写成统计推断，为每次测量给出参数的后验分布，在模拟数据上比较 5 个临床生物标志物在不同测量模态下的可估计性，并用 MIMIC-III 波形讨论模拟与真实之间的差距。Hybrid 篇把脉搏波传播模拟器与数据驱动的修正模型融合，处理模拟器设定不准的问题。",
+          "reading": "这项研究提供了世界模型的一条方法基础。模拟器把生理参数变成波形，研究者再根据实测波形估计哪些参数范围最可能产生这次观测。",
+          "related": [
+            "p-miller2020"
+          ],
+          "sources": [
+            {
+              "label": "Simulation-based Inference for Cardiovascular Models / Hybrid Model Learning for Cardiovascular Biomarkers Inference",
+              "url": "https://arxiv.org/abs/2307.13918"
+            },
+            {
+              "label": "Apple ML Research：SBI",
+              "url": "https://machinelearning.apple.com/research/simulation-based-inference"
+            },
+            {
+              "label": "Apple ML Research：Hybrid Model Learning",
+              "url": "https://machinelearning.apple.com/research/hybrid-model-learning"
+            },
+            {
+              "label": "OpenReview：Hybrid Model Learning（NeurIPS 2023 DGM4H）",
+              "url": "https://openreview.net/forum?id=RP12BvHTnt"
+            }
+          ]
+        },
+        {
+          "id": "biofame",
+          "date": "2023-09",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
+          "name": "bioFAME",
+          "title": "在频域做掩码预训练，任意模态组合可用",
+          "question": "多模态生物信号在预训练和推理时的任务、模态组合常常不同（缺模态、换模态），怎样让一个预训练模型扛住这种分布偏移？",
+          "method": "频率感知 Transformer 用固定大小的傅里叶算子做全局 token 混合，与输入长度和采样率无关；通道独立、共享编码器权重；在潜空间做“保频”掩码自编码，再用模态融合 Transformer 合并任意数量的模态。在 SleepEDF 上预训练，迁移到 EEG、EOG、EMG、机电等单模态任务，分类准确率平均比此前最好方法高 5.5%，并在模态缺失或替换时保持稳健。代码开源（apple/ml-famae）。",
+          "reading": "和起点论文几乎同期，苹果另一组把问题定义为“架构能否不挑模态、不挑长度”。预训练数据是公开的 SleepEDF，不是 AHMS 大规模数据；它和 2024 年的跨模态研究构成苹果“多模态生物信号架构”这一支。",
+          "related": [
+            "biot"
+          ],
+          "sources": [
+            {
+              "label": "Frequency-Aware Masked Autoencoders for Multimodal Pretraining on Biosignals (bioFAME)",
+              "url": "https://arxiv.org/abs/2309.05927"
+            },
+            {
+              "label": "Apple ML Research",
+              "url": "https://machinelearning.apple.com/research/frequency-aware-masked-autoencoders"
+            },
+            {
+              "label": "GitHub：apple/ml-famae",
+              "url": "https://github.com/apple/ml-famae"
+            }
+          ]
+        },
+        {
+          "id": "p-whoopcoach",
+          "date": "2023-09",
+          "topic": "Agent",
+          "kind": "产品案例",
+          "name": "WHOOP Coach",
+          "title": "让对话教练读懂会员的可穿戴指标",
+          "question": "会员看得到恢复、负荷、睡眠分数，却难以回答“我为什么累”“该怎么练”。",
+          "method": "WHOOP Coach 把会员的生理指标、训练记录和行为日志交给大语言模型（LLM），用来回答个人训练与恢复问题。",
+          "reading": "这款早期教练把已有指标和训练日志放进对话。可与 PHIA 对读，比较直接解释汇总信息与调用工具重新计算的区别。",
+          "related": [
+            "chatgpt-health",
+            "gptcoach"
+          ],
+          "sources": [
+            {
+              "label": "WHOOP Coach Powered by OpenAI（GPT-4）",
+              "url": "https://www.whoop.com/us/en/press-center/whoop-unveils-the-new-whoop-coach-powered-by-openai/"
+            }
+          ]
+        },
+        {
+          "id": "p-timesfm",
+          "date": "2023-10",
+          "topic": "生理世界基础模型",
+          "kind": "论文",
+          "name": "TimesFM",
+          "title": "通用时序预测基础模型",
+          "question": "只知道过去的观测，不给出未来的行为安排，通用时序模型能把一段曲线预测多远？",
+          "method": "在大规模时序语料上预训练分块的 decoder-only 注意力模型。",
+          "reading": "TimesFM 给出了只依靠过去观测值的通用预测基线。与 SensorWM 一起读，可以考察加入生理领域数据与行为安排后，模型增加了哪些预测能力。",
+          "related": [
+            "lsm",
+            "sensorwm",
+            "hrv-forecast"
+          ],
+          "sources": [
+            {
+              "label": "A decoder-only foundation model for time-series forecasting (TimesFM)",
+              "url": "https://arxiv.org/abs/2310.10688"
+            }
+          ]
         }
-      ]
+      ],
+      "summary": "房颤筛查展示了单任务模型和研究队列怎样工作。同期，研究者开始用同一人的多次记录训练编码器，用运动负荷解释心率变化，并尝试让语言模型读取健康指标。"
     },
     {
       "id": "e1",
       "dates": "2023.12 — 2024.05",
-      "title": "从一种波形到多种信号",
+      "title": "自监督学习扩展到多种信号",
       "entries": [
         {
           "id": "apple-iclr24",
           "date": "2023-12",
-          "topic": "表征学习",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
           "name": "Apple · 可穿戴生理信号",
           "title": "用同一佩戴者的多次测量学习波形",
+          "question": "医学标注稀缺，现有生物信号模型多建立在临床或实验室的小数据上。消费级手表每天采集的海量无标签信号能否直接用来学习？",
           "method": "Apple Heart and Movement Study 提供了约 14.1 万名参与者的手表记录。研究者将同一人的两段记录配对，分别训练光电容积脉搏波（PPG）和心电编码器。",
           "reading": "脉搏波记录外周血容量的起伏，心电记录心脏电活动。同一套配对方法可以用于两种信号，得到的特征可用于多项健康任务。",
           "related": [
+            "p-ahms2019",
             "clocs",
+            "apple-accel",
             "apple-htn"
           ],
-          "source": "Large-scale Training of Foundation Models for Wearable Biosignals",
-          "url": "https://arxiv.org/abs/2312.05409",
-          "extra": {
-            "label": "ICLR 会议版本",
-            "url": "https://openreview.net/forum?id=pC3WJHf51j"
-          }
+          "sources": [
+            {
+              "label": "Large-scale Training of Foundation Models for Wearable Biosignals",
+              "url": "https://arxiv.org/abs/2312.05409"
+            },
+            {
+              "label": "ICLR 会议版本",
+              "url": "https://openreview.net/forum?id=pC3WJHf51j"
+            },
+            {
+              "label": "ICLR 会议录",
+              "url": "https://proceedings.iclr.cc/paper_files/paper/2024/hash/0d99a8c048befb6dd6e17d7684adacac-Abstract-Conference.html"
+            },
+            {
+              "label": "Apple ML Research",
+              "url": "https://machinelearning.apple.com/research/large-scale-training"
+            }
+          ]
+        },
+        {
+          "id": "health-llm",
+          "date": "2024-01",
+          "topic": "Agent",
+          "kind": "论文",
+          "name": "Health-LLM",
+          "title": "让 LLM 直接读可穿戴指标",
+          "question": "LLM 能否基于静息心率、睡眠时长等生理数据，加上用户背景，做出健康推断？",
+          "method": "在 4 个公开数据集、10 项任务上评测 12 个 LLM 的提示与微调效果；微调后的 HealthAlpaca 在 8 项上最好。",
+          "reading": "把“指标 + 上下文 → 语言模型推断”作为研究问题提出，并发现健康知识上下文的作用最大。这是谷歌 PH-LLM 之前的学术铺垫。",
+          "related": [
+            "google-fewshot"
+          ],
+          "sources": [
+            {
+              "label": "Health-LLM: Large Language Models for Health Prediction via Wearable Sensor Data",
+              "url": "https://arxiv.org/abs/2401.06866"
+            }
+          ]
+        },
+        {
+          "id": "labram",
+          "date": "2024-01",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
+          "name": "LaBraM",
+          "title": "EEG 的通用大模型",
+          "question": "EEG 数据集小、格式各异（电极数、长度、任务都不同），模型难以跨数据集学习。",
+          "method": "把 EEG 切成通道块，用向量量化的“神经频谱”分词器编码，再做掩码预测预训练，约 2,500 小时数据。",
+          "reading": "说明“通用表征”的思路在脑电这类多通道、异构格式的信号上同样可行，并引入分词与掩码重建这条和对比学习不同的技术路线。",
+          "related": [
+            "biot",
+            "cbramod",
+            "reve-eeg"
+          ],
+          "sources": [
+            {
+              "label": "Large Brain Model for Learning Generic Representations with Tremendous EEG Data in BCI (LaBraM)",
+              "url": "https://arxiv.org/abs/2405.18765"
+            }
+          ]
+        },
+        {
+          "id": "meta-emg",
+          "date": "2024-02",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
+          "name": "通用肌电接口",
+          "title": "用手腕肌电识别跨人的细微手势",
+          "question": "肌电解码一直需要逐人校准，难以作为大众输入方式。",
+          "method": "用数千名知情同意参与者的数据训练腕部表面肌电模型，无需个人校准即可识别手势与手写；公开超过 300 人、100 多小时的数据。",
+          "reading": "肌电在这里传递的是动作意图。跨参与者测试可检验腕部肌电编码器在新用户身上是否仍能解码手势。",
+          "related": [
+            "apple-iclr24"
+          ],
+          "sources": [
+            {
+              "label": "A generic non-invasive neuromotor interface for human-computer interaction",
+              "url": "https://doi.org/10.1038/s41586-025-09255-w"
+            },
+            {
+              "label": "Meta 博客",
+              "url": "https://www.meta.com/blog/reality-labs-surface-emg-research-nature-publication-ar-glasses-orion/"
+            },
+            {
+              "label": "代码",
+              "url": "https://github.com/facebookresearch/generic-neuromotor-interface"
+            },
+            {
+              "label": "bioRxiv 预印本",
+              "url": "https://www.biorxiv.org/content/10.1101/2024.02.23.581779v1"
+            },
+            {
+              "label": "emg2qwerty / emg2pose 数据集（2024-12）",
+              "url": "https://ai.meta.com/blog/open-sourcing-surface-electromyography-datasets-neurips-2024/"
+            }
+          ]
+        },
+        {
+          "id": "hear",
+          "date": "2024-03",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
+          "name": "HeAR",
+          "title": "咳嗽与呼吸声的基础模型",
+          "question": "咳嗽、呼吸声里有健康信号，但现有模型多是单任务、数据少。",
+          "method": "用掩码自编码器在 3.13 亿段 2 秒音频上自监督训练，在 6 个数据集、33 项健康声学任务上用线性探针评测；后来作为谷歌 Health AI Developer Foundations 的一员开放。",
+          "reading": "把“自监督 + 线性探针”的配方复制到声音这一模态。生理基础模型的边界从光学和电信号扩展到声学。",
+          "related": [
+            "apple-iclr24"
+          ],
+          "sources": [
+            {
+              "label": "HeAR – Health Acoustic Representations",
+              "url": "https://arxiv.org/abs/2403.02522"
+            },
+            {
+              "label": "谷歌博客 2024-08",
+              "url": "https://blog.google/innovation-and-ai/technology/health/ai-model-cough-disease-detection/"
+            },
+            {
+              "label": "HAI-DEF 模型页",
+              "url": "https://developers.google.com/health-ai-developer-foundations/hear"
+            }
+          ]
+        },
+        {
+          "id": "siamquality",
+          "date": "2024-04",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
+          "name": "SiamQuality",
+          "title": "从质量不同的脉搏波中学习稳定特征",
+          "method": "研究者将生理状态相近但质量不同的 PPG 片段配对，用卷积网络自监督预训练，再在外部数据上评估六项任务。",
+          "reading": "这里改变的是配对规则。把记录质量差异纳入训练，可以检验编码器对测量噪声的敏感程度。",
+          "related": [
+            "apple-iclr24",
+            "pulse-ppg"
+          ],
+          "sources": [
+            {
+              "label": "SiamQuality: a ConvNet-based foundation model for photoplethysmography signals",
+              "url": "https://doi.org/10.1088/1361-6579/ad6747"
+            },
+            {
+              "label": "预印本",
+              "url": "https://arxiv.org/abs/2404.17667"
+            }
+          ]
         },
         {
           "id": "sleepfm",
           "date": "2024-05",
-          "topic": "表征学习",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
           "name": "SleepFM",
           "title": "把同一段睡眠的脑电、心电和呼吸对齐",
+          "question": "多导睡眠图同时记录脑电、心电和呼吸，能否学到一个统一的睡眠表征？",
           "method": "研究者收集了超过 10 万小时的多导睡眠记录。训练时，模型用一种信号寻找同一时段的其他信号，借此学习它们共同反映的睡眠状态。",
           "reading": "研究团队在学到的特征上训练简单分类器，用于睡眠分期和睡眠呼吸障碍检测。一次预训练由此服务于两个不同任务。",
           "related": [
-            "apple-iclr24"
+            "apple-iclr24",
+            "stanford-sleep-bench",
+            "sleepfm2"
           ],
-          "source": "SleepFM: Multi-modal Representation Learning for Sleep Across Brain Activity, ECG and Respiratory Signals",
-          "url": "https://arxiv.org/abs/2405.17766"
+          "sources": [
+            {
+              "label": "SleepFM: Multi-modal Representation Learning for Sleep Across Brain Activity, ECG and Respiratory Signals",
+              "url": "https://arxiv.org/abs/2405.17766"
+            },
+            {
+              "label": "Nature Medicine 2026",
+              "url": "https://doi.org/10.1038/s41591-025-04133-4"
+            },
+            {
+              "label": "GitHub",
+              "url": "https://github.com/rthapa84/sleepfm-codebase"
+            }
+          ]
+        },
+        {
+          "id": "gptcoach",
+          "date": "2024-05",
+          "topic": "Agent",
+          "kind": "论文",
+          "name": "GPTCoach",
+          "title": "让运动教练先听懂用户的目标",
+          "method": "系统把动机访谈策略、用户讲述和既往佩戴记录结合起来，协助制定活动计划。研究者用 16 名参与者的实验室研究观察了对话过程。",
+          "reading": "这项工作主要检验教练如何收集背景、建立目标。长期运动习惯是否随之改变，需要另一种随访设计。",
+          "related": [
+            "p-whoopcoach",
+            "pha"
+          ],
+          "sources": [
+            {
+              "label": "GPTCoach: Towards LLM-Based Physical Activity Coaching",
+              "url": "https://arxiv.org/abs/2405.06061"
+            }
+          ]
         }
-      ]
+      ],
+      "summary": "脉搏波、脑电、肌电、呼吸声和多导睡眠记录各有自己的采集条件。读这一段时，可以比较哪些工作靠同一人的配对记录学习，哪些靠补回被遮住的信号学习。"
     },
     {
       "id": "e2",
       "dates": "2024.06 — 2025.06",
-      "title": "把观察窗口拉长",
+      "title": "从波形到长期指标与健康问答",
       "entries": [
+        {
+          "id": "ph-llm",
+          "date": "2024-06",
+          "topic": "Agent",
+          "kind": "论文",
+          "name": "PH-LLM",
+          "title": "面向睡眠与健身教练的 Gemini 微调",
+          "question": "通用 LLM 能否理解日级可穿戴数值，给出专家级的睡眠与健身建议？",
+          "method": "在日级聚合传感器数据上微调 Gemini；构建知识考试、857 个真实案例和睡眠质量预测三类基准。",
+          "reading": "把“读指标的 LLM”从提示工程推进到领域微调与专家对照评测，并尝试用多模态编码直接接入传感器数据。",
+          "related": [
+            "health-llm"
+          ],
+          "sources": [
+            {
+              "label": "A personal health large language model for sleep and fitness coaching (PH-LLM)",
+              "url": "https://doi.org/10.1038/s41591-025-03888-0"
+            },
+            {
+              "label": "arXiv",
+              "url": "https://arxiv.org/abs/2406.06474"
+            },
+            {
+              "label": "谷歌研究博客：Advancing personal health and wellness insights with AI",
+              "url": "https://research.google/blog/advancing-personal-health-and-wellness-insights-with-ai/"
+            }
+          ]
+        },
         {
           "id": "phia",
           "date": "2024-06",
-          "topic": "任务应用",
+          "topic": "Agent",
+          "kind": "论文",
           "name": "PHIA",
           "title": "让健康助手调用代码分析个人记录",
-          "method": "PHIA 将用户的问题拆成几步，生成代码计算可穿戴记录中的统计量，再检索资料来解释结果。研究者分别评估了数值问题的正确率和开放回答的质量。",
+          "question": "个性化洞察需要复杂的数值推理，标准 LLM 直接读数字容易出错。",
+          "method": "PHIA 将用户的问题拆成几步，生成代码计算可穿戴记录中的统计量，再检索资料来解释结果。研究者分别评估了数值问题的正确率和开放回答的质量。在两个共含 4,000 多个问题的基准中，系统回答客观数值问题的准确率为 84%。",
           "reading": "这样的助手称为智能体（Agent）。它可以选择工具、读取结果并组织回答。计算是否正确和解释是否合理，需要分别检验。",
           "related": [
             "pha",
-            "hearts"
+            "hearts",
+            "health-llm"
           ],
-          "source": "Transforming Wearable Data into Personal Health Insights using Large Language Model Agents",
-          "url": "https://arxiv.org/abs/2406.06464",
-          "extra": {
-            "label": "正式发表版本",
-            "url": "https://doi.org/10.1038/s41467-025-67922-y"
-          }
+          "sources": [
+            {
+              "label": "Transforming Wearable Data into Personal Health Insights using Large Language Model Agents",
+              "url": "https://arxiv.org/abs/2406.06464"
+            },
+            {
+              "label": "正式发表版本",
+              "url": "https://doi.org/10.1038/s41467-025-67922-y"
+            }
+          ]
+        },
+        {
+          "id": "opera",
+          "date": "2024-06",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
+          "name": "OPERA",
+          "title": "给呼吸声预训练建立开放基准",
+          "method": "团队收集超过 400 小时的呼吸相关音频，预训练三种模型，并在 19 项下游任务上与通用音频模型比较。",
+          "reading": "和 HeAR 一起读，可以考察专门的呼吸音频预训练学到了什么，以及结论能否迁移到新的录音来源。",
+          "related": [
+            "hear"
+          ],
+          "sources": [
+            {
+              "label": "Towards Open Respiratory Acoustic Foundation Models: Pretraining and Benchmarking (OPERA)",
+              "url": "https://arxiv.org/abs/2406.16148"
+            }
+          ]
+        },
+        {
+          "id": "physiollm",
+          "date": "2024-06",
+          "topic": "Agent",
+          "kind": "论文",
+          "name": "PhysioLLM",
+          "title": "结合个人情境解释睡眠记录",
+          "method": "系统先从可穿戴记录计算趋势和相关性，再结合用户补充的背景，通过对话解释睡眠并讨论目标。研究纳入 24 名 Fitbit 用户。",
+          "reading": "个人记录能说明何时发生了变化。用户提供的作息等背景，则帮助系统提出更贴近当次情况的解释。",
+          "related": [
+            "phia",
+            "gptcoach"
+          ],
+          "sources": [
+            {
+              "label": "PhysioLLM: Supporting Personalized Health Insights with Wearables and Large Language Models",
+              "url": "https://arxiv.org/abs/2406.19283"
+            }
+          ]
+        },
+        {
+          "id": "oppo-embc2024",
+          "date": "2024-07",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
+          "name": "OPPO · 血压风险研究",
+          "title": "用腕部脉搏波评估高血压风险",
+          "question": "大量高血压患者不自知，能否用手表无感地发现风险？",
+          "method": "OPPO 健康实验室用手表 PPG 做连续血压估计与高血压风险筛查；后续工作分析长期腕部 PPG。",
+          "reading": "单任务模型先行落地。OPPO 官方称该研究 2024-07 在 EMBC 发布，风险评估模型 ROC-AUC 超过 0.8，此后成为手表上的高血压风险评估。",
+          "related": [
+            "oppo-heartage"
+          ],
+          "sources": [
+            {
+              "label": "Continuous Blood Pressure Monitoring and Hypertension Risk Screening Using Smart Watch",
+              "url": "https://doi.org/10.1109/embc53108.2024.10782190"
+            },
+            {
+              "label": "相关 arXiv（2024-11）",
+              "url": "https://arxiv.org/abs/2411.11863"
+            }
+          ]
+        },
+        {
+          "id": "ecg-fm",
+          "date": "2024-08",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
+          "name": "ECG-FM",
+          "title": "开源权重的心电基础模型",
+          "question": "开源权重的 ECG 基础模型很少，研究之间难以比较。",
+          "method": "用对比与生成混合的自监督，在 150 万份 ECG 上预训练 Transformer；公开代码、权重与 MIMIC-IV-ECG 基准任务。论文报告房颤 AUROC 0.996、LVEF≤40% AUROC 0.929。",
+          "reading": "开放权重和评测任务后，其他团队可以复用同一编码器，比较自己的方法在临床心电任务上是否有增益。",
+          "related": [
+            "papagei"
+          ],
+          "sources": [
+            {
+              "label": "ECG-FM: An Open Electrocardiogram Foundation Model",
+              "url": "https://arxiv.org/abs/2408.05178"
+            },
+            {
+              "label": "JAMIA Open",
+              "url": "https://doi.org/10.1093/jamiaopen/ooaf122"
+            },
+            {
+              "label": "GitHub",
+              "url": "https://github.com/bowang-lab/ECG-FM"
+            }
+          ]
         },
         {
           "id": "gluformer",
           "date": "2024-08",
-          "topic": "轨迹建模",
+          "topic": "生理世界基础模型",
+          "kind": "论文",
           "name": "GluFormer",
           "title": "通过预测下一次读数学习血糖变化",
-          "method": "研究者用约 1.08 万名成人的连续血糖监测记录训练模型。模型根据已有读数预测下一个读数，学到的特征也用于其他人群的代谢健康研究。",
+          "question": "连续血糖监测（CGM）一天能记录多次读数。能否利用整段曲线学习平均值之外的代谢信息？",
+          "method": "研究者用约 1.08 万名成人、超过 1,000 万次连续血糖读数训练模型，根据已有序列预测下一个读数，并在 19 个外部队列中检验迁移效果。",
           "reading": "同一项预训练可以同时服务于轨迹预测和表征学习。加入饮食记录的版本还可以比较不同食物条件下的预测曲线。",
           "related": [
-            "p-nazaret2022",
+            "cgmformer",
+            "cgm-lsm",
+            "healthformer",
             "rethink-wm"
           ],
-          "source": "From Glucose Patterns to Health Outcomes: A Generalizable Foundation Model for Continuous Glucose Monitor Data Analysis",
-          "url": "https://arxiv.org/abs/2408.11876",
-          "extra": {
-            "label": "正式发表版本",
-            "url": "https://doi.org/10.1038/s41586-025-09925-9"
-          }
+          "sources": [
+            {
+              "label": "From Glucose Patterns to Health Outcomes: A Generalizable Foundation Model for Continuous Glucose Monitor Data Analysis",
+              "url": "https://arxiv.org/abs/2408.11876"
+            },
+            {
+              "label": "正式发表版本",
+              "url": "https://doi.org/10.1038/s41586-025-09925-9"
+            },
+            {
+              "label": "NVIDIA Research",
+              "url": "https://research.nvidia.com/labs/par/publication/cgm_foundation_model_nature/"
+            }
+          ]
+        },
+        {
+          "id": "ecgfounder",
+          "date": "2024-10",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
+          "name": "ECGFounder",
+          "title": "千万级专家标注心电",
+          "question": "ECG 模型样本量不足、跨场景泛化差，单导联与多导联之间性能差距大。",
+          "method": "用心内科专家标注的 1,000 多万份 ECG（150 类标签）训练通用模型，并扩展到任意单导联；论文报告内部验证中 80 种诊断 AUROC 超过 0.95，面向移动监测场景。",
+          "reading": "与自监督路线不同，它用大规模专家标注训练“有监督的基础模型”，并把单导联（可穿戴形态）当作一等公民。同一北大团队随后做出 ECG 引导的 AnyPPG（编者据代码仓库归属判断）。",
+          "related": [
+            "p-hannun2019"
+          ],
+          "sources": [
+            {
+              "label": "An Electrocardiogram Foundation Model Built on over 10 Million Recordings (ECGFounder)",
+              "url": "https://doi.org/10.1056/aix2500913"
+            },
+            {
+              "label": "arXiv",
+              "url": "https://arxiv.org/abs/2410.04133"
+            },
+            {
+              "label": "GitHub",
+              "url": "https://github.com/PKUDigitalHealth/ECGFounder"
+            }
+          ]
+        },
+        {
+          "id": "sensorllm",
+          "date": "2024-10",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
+          "name": "SensorLLM",
+          "title": "运动传感器与 LLM 对齐",
+          "question": "LLM 不擅长读数值时序。能否不靠人工标注，让它读懂运动传感器？",
+          "method": "两阶段：先把传感器输入与自动生成的趋势描述对齐（用特殊标记分隔通道），再针对活动识别做任务微调。",
+          "reading": "“传感器—语言对齐”的早期学术版本，比谷歌 SensorLM 早约 8 个月；两者都用自动生成的文字描述代替人工标注（编者对比）。",
+          "related": [
+            "health-llm"
+          ],
+          "sources": [
+            {
+              "label": "SensorLLM: Aligning Large Language Models with Motion Sensors for Human Activity Recognition",
+              "url": "https://arxiv.org/abs/2410.10624"
+            },
+            {
+              "label": "GitHub",
+              "url": "https://github.com/zechenli03/SensorLLM"
+            }
+          ]
         },
         {
           "id": "lsm",
           "date": "2024-10",
-          "topic": "表征学习",
+          "topic": "生理参数基础模型",
+          "kind": "论文",
           "name": "LSM",
           "title": "用分钟级指标拼出一天的活动",
+          "question": "语言和图像的尺度律，在多模态可穿戴数据上是否成立？",
           "method": "研究者把超过 16.5 万人的心率、皮温、运动等记录整理成分钟序列。模型在训练时补回被遮住的片段，再用学到的特征识别运动和活动类型。",
           "reading": "一分钟的心率已经是汇总值，单次脉搏的形状在这一步被舍去。模型由此能在较长的时间窗口里比较多种指标的变化。",
           "related": [
             "apple-iclr24",
-            "wbm"
+            "wbm",
+            "p-timesfm"
           ],
-          "source": "Scaling Wearable Foundation Models",
-          "url": "https://arxiv.org/abs/2410.13638",
-          "extra": {
-            "label": "团队研究页",
-            "url": "https://research.google/blog/scaling-wearable-foundation-models/"
-          }
+          "sources": [
+            {
+              "label": "Scaling Wearable Foundation Models",
+              "url": "https://arxiv.org/abs/2410.13638"
+            },
+            {
+              "label": "团队研究页",
+              "url": "https://research.google/blog/scaling-wearable-foundation-models/"
+            },
+            {
+              "label": "ICLR 会议录",
+              "url": "https://proceedings.iclr.cc/paper_files/paper/2025/hash/94b25992757a549470c8f8dfe73d8df6-Abstract-Conference.html"
+            }
+          ]
+        },
+        {
+          "id": "pulse-ecg",
+          "date": "2024-10",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
+          "name": "PULSE",
+          "title": "教多模态大模型读心电图图像",
+          "question": "只有打印或拍照心电图时，多模态大模型能否读懂？",
+          "method": "构建 100 多万条样本的心电图像指令微调数据集 ECGInstruct，训练 PULSE，并建立心电图像理解基准。",
+          "reading": "波形先被画成心电图，再进入视觉语言模型。这个输入接口可以与直接编码数值波形的 OpenTSLM 对照。",
+          "related": [
+            "ecgfounder"
+          ],
+          "sources": [
+            {
+              "label": "Teach Multimodal LLMs to Comprehend Electrocardiographic Images (PULSE)",
+              "url": "https://arxiv.org/abs/2410.19008"
+            }
+          ]
         },
         {
           "id": "papagei",
           "date": "2024-10",
-          "topic": "表征学习",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
           "name": "PaPaGei",
           "title": "用公开数据训练可复用的脉搏波模型",
+          "question": "PPG 模型大多针对单一任务、单一设备，且没有公开模型，难以复现。",
           "method": "PaPaGei 利用约 2,000 万段无标签的脉搏波，把波形形态用于预训练。团队开放了模型，并在 10 个数据集、20 项任务上评估了特征的用途。",
           "reading": "其他团队可以拿同一组权重换数据、换任务，再与简单方法比较。后来的 PPG-Bench 就纳入了 PaPaGei。",
           "related": [
-            "ppg-bench"
+            "ppg-bench",
+            "apple-iclr24",
+            "ecg-fm"
           ],
-          "source": "PaPaGei: Open Foundation Models for Optical Physiological Signals",
-          "url": "https://arxiv.org/abs/2410.20542"
+          "sources": [
+            {
+              "label": "PaPaGei: Open Foundation Models for Optical Physiological Signals",
+              "url": "https://arxiv.org/abs/2410.20542"
+            }
+          ]
+        },
+        {
+          "id": "apple-relcon",
+          "date": "2024-11",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
+          "name": "RelCon",
+          "title": "相对对比学习的运动基础模型",
+          "question": "正负样本的二分法太粗：两段运动数据往往是“更像”或“不太像”。",
+          "method": "先学一个可学习的运动片段距离，再用它衡量跨时间、跨个体的相对相似度来训练；数据为 87,376 名参与者的 10 亿个片段。",
+          "reading": "把“以人为锚”的对比学习改为“相对”的对比学习；同一思路随后被 Pulse-PPG 用到 PPG 上。",
+          "related": [
+            "apple-iclr24"
+          ],
+          "sources": [
+            {
+              "label": "RelCon: Relative Contrastive Learning for a Motion Foundation Model for Wearable Data",
+              "url": "https://machinelearning.apple.com/research/relative-contrastive-learning"
+            },
+            {
+              "label": "arXiv",
+              "url": "https://arxiv.org/abs/2411.18822"
+            }
+          ]
+        },
+        {
+          "id": "normwear",
+          "date": "2024-12",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
+          "name": "NormWear",
+          "title": "多传感器通用可穿戴模型",
+          "question": "可穿戴设备的传感器组合千差万别，单模态模型难以跨配置迁移。",
+          "method": "通道感知注意力加共享的 [CLS] 连接 token，在 PPG、ECG、EEG、GSR、IMU 等公开数据上预训练，在 11 个数据集、18 项应用上评测。",
+          "reading": "把问题从“某个信号”改成“任意传感器组合”。同一团队 2026 年在此基础上做世界模型 NormWear-2。",
+          "related": [
+            "papagei"
+          ],
+          "sources": [
+            {
+              "label": "Toward Foundation Model for Multivariate Wearable Sensing of Physiological Signals (NormWear)",
+              "url": "https://arxiv.org/abs/2412.09758"
+            }
+          ]
+        },
+        {
+          "id": "cgm-lsm",
+          "date": "2024-12",
+          "topic": "生理世界基础模型",
+          "kind": "论文",
+          "name": "CGM-LSM",
+          "title": "160 万条血糖记录的自回归模型",
+          "question": "血糖预测模型多为单任务，跨人群泛化差。",
+          "method": "仿照语言模型的自回归范式，在 160 万条 CGM 记录上预训练 Transformer 解码器，预测未来 2 小时血糖；论文报告 1 小时预测 RMSE 降低 48.51%，在留出人群上零样本表现稳定。",
+          "reading": "先只给模型过去的血糖，观察它能把未来的曲线预测多远。这样得到的结果，可以作为加入饮食或运动条件之后的对照。",
+          "related": [
+            "gluformer"
+          ],
+          "sources": [
+            {
+              "label": "A Large Sensor Foundation Model Pretrained on Continuous Glucose Monitor Data for Diabetes Management (CGM-LSM)",
+              "url": "https://arxiv.org/abs/2412.09727"
+            }
+          ]
+        },
+        {
+          "id": "apple-accel",
+          "date": "2024-12",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
+          "name": "Apple · 跨传感器蒸馏",
+          "title": "让加速度模型学习脉搏波中的健康特征",
+          "question": "PPG 信息多但耗电，加速度省电、几乎所有设备都有，却很少用于健康诊断。",
+          "method": "用 AHMS 约 17.2 万人、2,000 万分钟无标签数据，把 PPG 编码器的表征蒸馏到加速度编码器；从加速度嵌入检索 PPG 嵌入的 top-1 准确率为 99.2%。",
+          "reading": "基础模型第一次被用来“迁移传感器”：贵模态在训练期当老师，便宜模态在推理期单独工作。论文报告心率、HRV 预测比直接在加速度上训练的模型好 23%–49%。",
+          "related": [
+            "apple-iclr24",
+            "p-spathis2021"
+          ],
+          "sources": [
+            {
+              "label": "Wearable Accelerometer Foundation Models for Health via Knowledge Distillation",
+              "url": "https://machinelearning.apple.com/research/wearable-accelerometer-foundation-models"
+            },
+            {
+              "label": "arXiv",
+              "url": "https://arxiv.org/abs/2412.11276"
+            }
+          ]
+        },
+        {
+          "id": "cbramod",
+          "date": "2024-12",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
+          "name": "CBraMod",
+          "title": "把脑电的空间与时间依赖分开学习",
+          "method": "模型分别计算不同电极之间、不同时间片之间的注意力，并通过重建被遮住的脑电片段预训练。作者在 12 个公开数据集上评估了 10 项任务。",
+          "reading": "脑电通道的位置具有生理意义。与 LaBraM 对读，可以看出信号切块以后，编码器仍有多种组织电极和时间信息的办法。",
+          "related": [
+            "labram",
+            "reve-eeg"
+          ],
+          "sources": [
+            {
+              "label": "CBraMod: A Criss-Cross Brain Foundation Model for EEG Decoding",
+              "url": "https://arxiv.org/abs/2412.07236"
+            }
+          ]
+        },
+        {
+          "id": "pulse-ppg",
+          "date": "2025-02",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
+          "name": "Pulse-PPG",
+          "title": "只用野外数据训练的开源 PPG 模型",
+          "question": "开源 PPG 模型多用临床数据训练，闭源的又无法使用，真实佩戴场景缺少可用模型。",
+          "method": "仅用 120 人、100 天野外研究的原始 PPG 训练，与临床数据训练的模型对比。",
+          "reading": "反直觉的结论：在许多任务上，野外数据预训练优于临床数据预训练。数据的“真实变异性”被当作一种资源。",
+          "related": [
+            "apple-relcon",
+            "papagei"
+          ],
+          "sources": [
+            {
+              "label": "Pulse-PPG: An Open-Source Field-Trained PPG Foundation Model for Wearable Applications across Lab and Field Settings",
+              "url": "https://doi.org/10.1145/3749494"
+            },
+            {
+              "label": "arXiv",
+              "url": "https://arxiv.org/abs/2502.01108"
+            }
+          ]
+        },
+        {
+          "id": "har-scaling",
+          "date": "2025-02",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
+          "name": "活动识别尺度律",
+          "title": "增加参与者与延长记录各带来多少收益？",
+          "question": "活动识别的预训练能否像语言、视觉一样建立尺度律？",
+          "method": "对预训练数据量与 Transformer 规模做网格搜索，发现预训练损失与数据量、参数量呈幂律；增加用户数比增加每人数据量收益更大。",
+          "reading": "“人的多样性比单人数据量更重要”，从尺度律角度支持了“以人为锚”的直觉。",
+          "related": [
+            "apple-iclr24"
+          ],
+          "sources": [
+            {
+              "label": "Scaling laws in wearable human activity recognition",
+              "url": "https://arxiv.org/abs/2502.03364"
+            }
+          ]
+        },
+        {
+          "id": "cgmformer",
+          "date": "2025-02",
+          "topic": "生理参数基础模型",
+          "kind": "论文",
+          "name": "CGMformer",
+          "title": "从每日血糖曲线提取个人代谢特征",
+          "method": "CGMformer 通过补全被遮住的血糖读数学习每日曲线的特征，再把同一组特征用于代谢分型、风险筛查和餐后反应分析。研究在多个外部数据集上检验了插补表现。",
+          "reading": "与 GluFormer 的自回归预训练对读，可以看出同一类血糖数据怎样支持表征学习和轨迹生成两种研究目标。",
+          "related": [
+            "gluformer",
+            "cgm-jepa"
+          ],
+          "sources": [
+            {
+              "label": "A pretrained transformer model for decoding individual glucose dynamics from continuous glucose monitoring data",
+              "url": "https://doi.org/10.1093/nsr/nwaf039"
+            }
+          ]
+        },
+        {
+          "id": "ir-wearme",
+          "date": "2025-04",
+          "topic": "生理参数基础模型",
+          "kind": "论文",
+          "name": "WEAR-ME",
+          "title": "结合可穿戴指标和常规血检研究胰岛素抵抗",
+          "question": "胰岛素抵抗是 2 型糖尿病的前兆，但金标准测量昂贵、难以普及。",
+          "method": "远程招募 1,165 人，结合可穿戴时序与常规血检预测 HOMA-IR；auROC 0.80，并在 72 人独立队列中复现。",
+          "reading": "参数层开始和化验数据融合，问题从“可穿戴能测什么”转为“可穿戴加少量化验能补全什么”。谷歌称这项工作是 Fitbit 健康教练的研究基础之一。",
+          "related": [
+            "lsm"
+          ],
+          "sources": [
+            {
+              "label": "Insulin resistance prediction from wearables and routine blood biomarkers (WEAR-ME)",
+              "url": "https://doi.org/10.1038/s41586-026-10179-2"
+            },
+            {
+              "label": "arXiv",
+              "url": "https://arxiv.org/abs/2505.03784"
+            },
+            {
+              "label": "谷歌博客",
+              "url": "https://research.google/blog/insulin-resistance-prediction-from-wearables-and-routine-blood-biomarkers/"
+            }
+          ]
+        },
+        {
+          "id": "lsm2",
+          "date": "2025-06",
+          "topic": "生理参数基础模型",
+          "kind": "论文",
+          "name": "LSM-2",
+          "title": "把缺失当作信息",
+          "question": "当一部分传感器停用，或用户中途摘下设备时，模型还能读懂这一天的记录吗？",
+          "method": "LSM-2 用可学习的掩码标记处理原本缺失和训练时人为遮住的读数，在 4,000 万小时的多传感器记录上预训练。作者还专门遮去某些时段或传感器，检验模型在这些条件下的表现。",
+          "reading": "比较 LSM 和 LSM-2 时，可以看它们各自如何处理夜间缺测。相同的缺测比例，落在不同时间或不同通道，对后续任务的影响可能不同。",
+          "related": [
+            "lsm",
+            "sensorfm"
+          ],
+          "sources": [
+            {
+              "label": "LSM-2: Learning from Incomplete Wearable Sensor Data",
+              "url": "https://research.google/blog/lsm-2-learning-from-incomplete-wearable-sensor-data/"
+            },
+            {
+              "label": "arXiv",
+              "url": "https://arxiv.org/abs/2506.05321"
+            }
+          ]
         },
         {
           "id": "sensorlm",
           "date": "2025-06",
-          "topic": "表征学习",
+          "topic": "生理参数基础模型",
+          "kind": "论文",
           "name": "SensorLM",
           "title": "用文字检索一段传感器记录",
+          "question": "真实可穿戴数据几乎没有配对的文字描述，传感器和语言难以对齐。",
           "method": "研究者为传感器数据生成描述，把数值的高低、变化趋势和活动含义写进文本，再用成对的数据训练传感器与文本编码器。",
           "reading": "可以用活动描述查找相应的时间段，也可以从记录生成描述。这种数值与语言的对齐，是传感器模型面向读者的一种接口。",
           "related": [
             "lsm",
-            "phia"
+            "phia",
+            "ph-llm"
           ],
-          "source": "SensorLM: Learning the Language of Wearable Sensors",
-          "url": "https://arxiv.org/abs/2506.09108",
-          "extra": {
-            "label": "团队研究页",
-            "url": "https://research.google/blog/sensorlm-learning-the-language-of-wearable-sensors/"
-          }
+          "sources": [
+            {
+              "label": "SensorLM: Learning the Language of Wearable Sensors",
+              "url": "https://arxiv.org/abs/2506.09108"
+            },
+            {
+              "label": "团队研究页",
+              "url": "https://research.google/blog/sensorlm-learning-the-language-of-wearable-sensors/"
+            }
+          ]
+        },
+        {
+          "id": "csfm",
+          "date": "2025-06",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
+          "name": "CSFM",
+          "title": "170 万人的心脏多模态模型",
+          "question": "临床 ECG、监护 PPG 与文字报告格式各异，模型能否跨场景、跨设备通用？",
+          "method": "用生成式掩码预训练，在 MIMIC-III-WDB、MIMIC-IV-ECG、CODE 等约 170 万人的心脏信号及对应临床或机器生成文字报告上学习统一表征；可随输入配置与传感模态迁移。",
+          "reading": "“跨模态脚手架”的临床大数据版本：ECG、PPG 与文字在同一个模型里共享表征。",
+          "related": [
+            "apple-accel"
+          ],
+          "sources": [
+            {
+              "label": "Sensing Cardiac Health Across Scenarios and Devices: A Multi-Modal Foundation Model Pretrained on Heterogeneous Data from 1.7 Million Individuals (CSFM)",
+              "url": "https://arxiv.org/abs/2507.01045"
+            }
+          ]
         },
         {
           "id": "wbm",
           "date": "2025-06",
-          "topic": "表征学习",
+          "topic": "生理参数基础模型",
+          "kind": "论文",
           "name": "WBM",
           "title": "用数周的行为记录补充短时波形",
+          "question": "基础模型多建在低层传感器数据上，但行为数据的时间尺度与生理更对齐，可能更有信息量。",
           "method": "研究者用约 16.2 万人的小时级行为指标进行预训练，在 57 项健康任务上评估，并比较了只用行为特征、只用原始传感器特征和结合两者的结果。",
           "reading": "睡眠等任务尤其受益于行为记录。把行为特征和波形特征结合后，整体表现进一步改善，两种时间尺度各自保留了有用信息。",
           "related": [
             "apple-iclr24",
             "lsm"
           ],
-          "source": "Beyond Sensor Data: Foundation Models of Behavioral Data from Wearables Improve Health Predictions",
-          "url": "https://arxiv.org/abs/2507.00191",
-          "extra": {
-            "label": "团队研究页",
-            "url": "https://machinelearning.apple.com/research/beyond-sensor"
-          }
+          "sources": [
+            {
+              "label": "Beyond Sensor Data: Foundation Models of Behavioral Data from Wearables Improve Health Predictions",
+              "url": "https://arxiv.org/abs/2507.00191"
+            },
+            {
+              "label": "团队研究页",
+              "url": "https://machinelearning.apple.com/research/beyond-sensor"
+            }
+          ]
         }
-      ]
+      ],
+      "summary": "分钟级心率、连续血糖和小时级行为让研究者看见更长的变化过程。与此同时，开放权重让独立团队得以比较波形模型，健康助手开始调用代码回答数值问题。"
     },
     {
       "id": "e3",
       "dates": "2025.07 — 2025.12",
-      "title": "模型如何进入应用",
+      "title": "模型进入设备与多工具系统",
       "entries": [
         {
           "id": "pha",
           "date": "2025-08",
-          "topic": "任务应用",
+          "topic": "Agent",
+          "kind": "论文",
           "name": "PHA",
           "title": "把数据分析、健康解释和教练对话分工",
+          "question": "日常（非临床）场景的健康需求多样，单一 Agent 难以兼顾数据分析、医学判断和行为改变。",
           "method": "PHA 设计了三个专门的智能体。一个分析时间序列，一个结合个人背景解释结果，另一个跟进用户的目标和进度。研究用自动评测和人工评分检验了各环节。",
           "reading": "一个系统可以同时包含多种模型。评价数据分析要核对计算，评价教练对话还要看建议是否符合用户的目标。",
           "related": [
             "phia",
-            "sensorfm"
+            "sensorfm",
+            "ph-llm"
           ],
-          "source": "The Anatomy of a Personal Health Agent",
-          "url": "https://arxiv.org/abs/2508.20148",
-          "extra": {
-            "label": "正式发表版本",
-            "url": "https://doi.org/10.1038/s41586-026-11161-8"
-          }
+          "sources": [
+            {
+              "label": "The Anatomy of a Personal Health Agent",
+              "url": "https://arxiv.org/abs/2508.20148"
+            },
+            {
+              "label": "正式发表版本",
+              "url": "https://doi.org/10.1038/s41586-026-11161-8"
+            },
+            {
+              "label": "谷歌研究博客：The anatomy of a personal health agent",
+              "url": "https://research.google/blog/the-anatomy-of-a-personal-health-agent/"
+            }
+          ]
         },
         {
           "id": "apple-htn",
           "date": "2025-09",
-          "topic": "任务应用",
+          "topic": "生理信号基础模型",
+          "kind": "产品案例",
           "name": "Apple Watch · 高血压通知",
           "title": "从脉搏波特征到一条风险提醒",
+          "question": "高血压常被漏诊，手表能否在不测血压的情况下提示风险？",
           "method": "Apple 的验证文件描述了三个环节。先用无血压标签的脉搏波训练特征提取器，再用带参考血压的数据训练风险评分模型，最后汇总 30 天的分数来决定是否提醒。",
           "reading": "提醒呈现的是一段时间内的风险信号。验证文件说明了自监督特征怎样进入产品，具体使用了哪一版研究模型仍未披露。",
           "related": [
             "apple-iclr24"
           ],
-          "source": "Hypertension Notifications Validation Paper",
-          "url": "https://www.apple.com/health/pdf/Hypertension_Notifications_Validation_Paper_September_2025.pdf"
+          "sources": [
+            {
+              "label": "Hypertension Notifications Validation Paper",
+              "url": "https://www.apple.com/health/pdf/Hypertension_Notifications_Validation_Paper_September_2025.pdf"
+            },
+            {
+              "label": "Apple 新闻稿",
+              "url": "https://www.apple.com/newsroom/2025/09/apple-debuts-apple-watch-series-11-featuring-groundbreaking-health-insights/"
+            },
+            {
+              "label": "FDA 510(k) K250507（2025-09-11 许可）",
+              "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K250507.pdf"
+            }
+          ]
+        },
+        {
+          "id": "delphi",
+          "date": "2025-09",
+          "topic": "生理世界基础模型",
+          "kind": "论文",
+          "name": "Delphi-2M",
+          "title": "疾病自然史的生成式模型",
+          "question": "能否像生成文本一样，生成一个人未来的疾病轨迹？",
+          "method": "改造 GPT 架构，在 40 万 UK Biobank 参与者上训练，在 190 万丹麦人数据上原样验证；可预测 1,000 多种疾病的发生率，并采样最长 20 年的合成轨迹。",
+          "reading": "它建模的是病历事件而不是可穿戴信号，但给出了“健康轨迹生成模型”的范本。生理世界模型可以理解为把这种生成能力下沉到日常生理尺度。",
+          "related": [
+            "gluformer"
+          ],
+          "sources": [
+            {
+              "label": "Learning the natural history of human disease with generative transformers (Delphi-2M)",
+              "url": "https://doi.org/10.1038/s41586-025-09529-3"
+            }
+          ]
+        },
+        {
+          "id": "meta-neuralband",
+          "date": "2025-09",
+          "topic": "生理信号基础模型",
+          "kind": "产品案例",
+          "name": "Meta Neural Band",
+          "title": "让肌电手势控制眼镜界面",
+          "question": "跨人泛化的 sEMG 模型，能否成为量产的交互设备？",
+          "method": "Meta Ray-Ban Display 眼镜随附 Meta Neural Band，用表面肌电把手腕与手指的细微动作转成滚动、点击等指令。",
+          "reading": "腕带把肌电解码的结果转成界面指令，适合与同团队的跨人手势研究对读。",
+          "related": [
+            "meta-emg"
+          ],
+          "sources": [
+            {
+              "label": "Meta Ray-Ban Display with Meta Neural Band",
+              "url": "https://about.fb.com/news/2025/09/meta-ray-ban-display-ai-glasses-emg-wristband/"
+            }
+          ]
+        },
+        {
+          "id": "opentslm",
+          "date": "2025-10",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
+          "name": "OpenTSLM",
+          "title": "把时序作为原生模态接入 LLM（开源）",
+          "question": "LLM 读 ECG、睡眠、活动信号时，只能把数值当文本或画成图，效果很差。",
+          "method": "两种接法：SoftPrompt（可学习的时序 token 与文本拼接）和 Flamingo 式交叉注意力；发布 HAR-CoT、Sleep-CoT、ECG-QA-CoT 三个思维链数据集。睡眠分期 F1 69.9、活动识别 65.4，微调后的纯文本模型只有 9.05 和 52.2；1B 参数的模型也超过 GPT-4o（15.47 和 2.95）。Flamingo 版显存稳定（ECG-QA 上约 40 GB，SoftPrompt 约 110 GB）。临床医生评估了 ECG-QA 上的推理。代码、数据、模型全部开源。",
+          "reading": "“传感器 + 语言”这条线出现了开源、可复现的时序语言模型，作为 SensorLM 一类闭源工作的开放对照。",
+          "related": [
+            "sensorllm",
+            "sensorlm"
+          ],
+          "sources": [
+            {
+              "label": "OpenTSLM: Time-Series Language Models for Reasoning over Multivariate Medical Text- and Time-Series Data",
+              "url": "https://arxiv.org/abs/2510.02410"
+            },
+            {
+              "label": "GitHub",
+              "url": "https://github.com/OpenTSLM/OpenTSLM"
+            }
+          ]
+        },
+        {
+          "id": "apple-ppgage",
+          "date": "2025-10",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
+          "name": "PpgAge",
+          "title": "手腕 PPG 的衰老时钟",
+          "question": "手表 PPG 能否给出可反复测量的“生理年龄”，并与疾病和行为相关？",
+          "method": "在 Apple Heart & Movement Study（213,593 名参与者、超过 1.49 亿参与者日）上构建 PpgAge，使其在健康人群中预测实际年龄；“PpgAge 差”与心脏病事件、吸烟、运动、睡眠相关，孕期与部分心脏事件时明显上升（论文称；观察性分析）。",
+          "reading": "同一队列中的脉搏波先用于通用特征学习，又用于估计与衰老相关的指标。解释年龄差时，需要区分模型预测值和临床结局。",
+          "related": [
+            "apple-iclr24"
+          ],
+          "sources": [
+            {
+              "label": "A wearable-based aging clock associates with disease and behavior (PpgAge)",
+              "url": "https://www.nature.com/articles/s41467-025-64275-4"
+            },
+            {
+              "label": "DOI 10.1038/s41467-025-64275-4",
+              "url": "https://doi.org/10.1038/s41467-025-64275-4"
+            }
+          ]
+        },
+        {
+          "id": "fitbit-coach",
+          "date": "2025-10",
+          "topic": "Agent",
+          "kind": "产品案例",
+          "name": "Fitbit 个人健康教练",
+          "title": "把多周运动与睡眠计划带进日常对话",
+          "question": "怎样把健身教练、睡眠教练和健康顾问合成一个日常可用的产品？",
+          "method": "基于 Gemini 的教练先通过对话了解目标，再生成多周计划并按周调整；支持随时提问。先面向美国 Fitbit Premium Android 用户；2026-04 扩展到 37 个国家、32 种语言，覆盖 iOS 与 Android、免费与付费用户。",
+          "reading": "把产品提供的功能与 PHA 的研究任务对照，可以区分用户实际获得的服务，以及论文中经过评测的系统能力。",
+          "related": [
+            "pha"
+          ],
+          "sources": [
+            {
+              "label": "Fitbit personal health coach（Gemini）公开预览",
+              "url": "https://blog.google/products-and-platforms/devices/fitbit/personal-health-coach-public-preview/"
+            },
+            {
+              "label": "2026-04 扩展到 37 国",
+              "url": "https://blog.google/products-and-platforms/devices/fitbit/fitbit-personal-health-coach-expansion/"
+            },
+            {
+              "label": "谷歌研究博客：How we are building the personal health coach",
+              "url": "https://research.google/blog/how-we-are-building-the-personal-health-coach/"
+            },
+            {
+              "label": "谷歌博客：Pixel Watch 4（宣布教练预览）",
+              "url": "https://blog.google/products-and-platforms/devices/pixel/pixel-watch-4/"
+            }
+          ]
+        },
+        {
+          "id": "himae",
+          "date": "2025-10",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
+          "name": "HiMAE",
+          "title": "多分辨率表征，手表端亚毫秒推理",
+          "question": "不同健康结局依赖不同时间尺度的结构，把尺度压平的模型会丢信息，而且模型往往太大，上不了手表。",
+          "method": "层级卷积编解码器加掩码自编码，输出多分辨率嵌入，并把分辨率作为可解释性的探针；在手表级 CPU 上推理不到 1 毫秒。",
+          "reading": "三星的切入点是“小而准、能在端上跑”。它把“表征该用哪一层”从信号/参数之争，细化为时间分辨率的问题。",
+          "related": [
+            "lsm"
+          ],
+          "sources": [
+            {
+              "label": "HiMAE: Hierarchical Masked Autoencoders Discover Resolution-Specific Structure in Wearable Time Series",
+              "url": "https://research.samsung.com/research-papers/HiMAE-Hierarchical-Masked-Autoencoders-Discover-Resolution-Specific-Structure-in-Wearable-Time-Series"
+            },
+            {
+              "label": "arXiv",
+              "url": "https://arxiv.org/abs/2510.25785"
+            },
+            {
+              "label": "三星新闻 2026-08",
+              "url": "https://news.samsung.com/global/from-biosignals-to-health-insights-samsung-researchs-work-on-health-foundation-models"
+            },
+            {
+              "label": "三星新闻稿 2026-08-14（健康基础模型）",
+              "url": "https://samsungmobilepress.com/articles/samsung-research-biosignals-health-insights-foundation-models"
+            },
+            {
+              "label": "三星研究博客：The Resolution Hypothesis",
+              "url": "https://research.samsung.com/blog/The-Resolution-Hypothesis-Discovering-how-Time-Scale-Maps-to-Health-Outcomes"
+            }
+          ]
+        },
+        {
+          "id": "reve-eeg",
+          "date": "2025-10",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
+          "name": "REVE",
+          "title": "把电极布局变化纳入脑电预训练",
+          "method": "REVE 把电极空间位置和时间一起编码，在来自 92 个数据集、约 2.5 万人的脑电记录上预训练，并开放了权重和代码。",
+          "reading": "可以把它和 Device Passport 对读。脑电电极和腕部传感器各有不同布局，两者都需要解释换设备后输入的位置意味着什么。",
+          "related": [
+            "cbramod",
+            "apple-passport"
+          ],
+          "sources": [
+            {
+              "label": "REVE: A Foundation Model for EEG -- Adapting to Any Setup with Large-Scale Pretraining on 25,000 Subjects",
+              "url": "https://arxiv.org/abs/2510.21585"
+            }
+          ]
+        },
+        {
+          "id": "anyppg",
+          "date": "2025-11",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
+          "name": "AnyPPG",
+          "title": "ECG 引导的 PPG 与全表型筛查",
+          "question": "PPG 的研究大多局限在心血管任务。它到底能反映多大范围的健康状况？",
+          "method": "在 6 个来源、超过 10 万小时同步 PPG–ECG 上用 ECG 引导预训练；做首个 PPG 全表型（1,468 种表型）疾病检测研究。",
+          "reading": "把问题从“PPG 能测哪些心血管指标”扩大到“PPG 携带多少全身健康信息”：307 种表型 AUC≥0.70，其中 230 种是非循环系统疾病。",
+          "related": [
+            "ecgfounder"
+          ],
+          "sources": [
+            {
+              "label": "AnyPPG: An ECG-Guided PPG Foundation Model Trained on Over 100,000 Hours of Recordings for Holistic Health Profiling",
+              "url": "https://doi.org/10.1145/3770855.3818911"
+            },
+            {
+              "label": "arXiv",
+              "url": "https://arxiv.org/abs/2511.01747"
+            },
+            {
+              "label": "代码与权重",
+              "url": "https://github.com/PKUDigitalHealth/AnyPPG"
+            }
+          ]
+        },
+        {
+          "id": "apple-ppg-hybrid",
+          "date": "2025-11",
+          "topic": "生理世界基础模型",
+          "kind": "论文",
+          "name": "PPG 混合建模",
+          "title": "借助血流模拟估计心输出量",
+          "question": "每搏量、心输出量通常需要有创的动脉压波形才能测，能否只用 PPG？带标注的 PPG 又很少。",
+          "method": "两部分组合：在 33,690 段配对 PPG–动脉压数据（UCIBP）上训练条件 VAE，把 PPG 映射到动脉压波形；在 80,000 段带参数标签的模拟动脉压（OpenBF）上训练心血管参数的条件密度估计器。在未见过的 128 名 VitalDB 受试者上验证，能追踪心输出量和每搏量的波动，在监测时间变化上优于监督基线。",
+          "reading": "苹果“机理 + 学习”线进入 PPG：模拟器提供标签，真实数据只用来跨越 PPG 与动脉压之间的差距。这条线还包括 2025-10 的 PPG 光学组织参数推断（PPGen + 混合摊销推断）。",
+          "related": [
+            "apple-hybrid-cv",
+            "anyppg"
+          ],
+          "sources": [
+            {
+              "label": "Hybrid Modeling of Photoplethysmography for Non-Invasive Monitoring of Cardiovascular Parameters",
+              "url": "https://arxiv.org/abs/2511.14452"
+            },
+            {
+              "label": "Apple ML Research",
+              "url": "https://machinelearning.apple.com/research/photoplethysmography"
+            },
+            {
+              "label": "相关：Inferring Optical Tissue Properties from PPG using Hybrid Amortized Inference（arXiv 2025-10-02）",
+              "url": "https://arxiv.org/abs/2510.02073"
+            }
+          ]
+        },
+        {
+          "id": "stanford-sleep-bench",
+          "date": "2025-12",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
+          "name": "Stanford Sleep Bench",
+          "title": "同一套睡眠数据上，哪种预训练更有用？",
+          "method": "团队汇集 17,467 份多导睡眠记录，统一比较预训练方法。睡眠分期等任务上多种方法相近，而在该队列的疾病和死亡预测上，对比学习更有优势。",
+          "reading": "换一个下游任务，预训练方法的排序就可能变化。这个结果给 SleepFM 的表征增加了一组可比较的参照。",
+          "related": [
+            "sleepfm",
+            "sleepjepa"
+          ],
+          "sources": [
+            {
+              "label": "Stanford Sleep Bench: Evaluating Polysomnography Pre-training Methods for Sleep Foundation Models",
+              "url": "https://arxiv.org/abs/2512.09591"
+            }
+          ]
         }
-      ]
+      ],
+      "summary": "手表风险提醒和肌电腕带展示了预训练特征的具体用法。多智能体健康助手把分析和解释分开，睡眠基准则检验了不同预训练方法各自擅长的任务。"
     },
     {
       "id": "e4",
       "dates": "2026.01 — 2026.11",
-      "title": "检验迁移能力与干预假设",
+      "title": "长期轨迹、干预模拟与独立评测",
       "entries": [
+        {
+          "id": "chatgpt-health",
+          "date": "2026-01",
+          "topic": "Agent",
+          "kind": "产品案例",
+          "name": "ChatGPT Health",
+          "title": "通用助手接入 Apple Health 与病历",
+          "question": "每周有大量用户在 ChatGPT 里问健康问题，但它看不到用户自己的数据。",
+          "method": "设立独立、隔离的健康空间，可连接病历（经 b.well）、Apple Health 等应用；模型经 260 多名医生反馈，并用 HealthBench 评估。",
+          "reading": "这条路径从已有健康记录出发。连接器解决系统如何取得授权数据，读数与推理表现还需要专门评测。",
+          "related": [
+            "p-whoopcoach"
+          ],
+          "sources": [
+            {
+              "label": "Introducing ChatGPT Health",
+              "url": "https://openai.com/index/introducing-chatgpt-health/"
+            },
+            {
+              "label": "OpenAI 2026-07-23：Health in ChatGPT（美国全面推送）",
+              "url": "https://openai.com/index/health-in-chatgpt/"
+            }
+          ]
+        },
+        {
+          "id": "lifeagentbench",
+          "date": "2026-01",
+          "topic": "Agent",
+          "kind": "论文",
+          "name": "LifeAgentBench",
+          "title": "检验跨时段、跨指标的生活方式推理",
+          "method": "团队用可执行查询生成可核对答案的长期生活方式问题，并评估语言模型能否跨日期和指标汇总证据。配套基线将检索、问题拆解和计算分开。",
+          "reading": "比较 HEARTS 与这套基准，可以区分识别一段信号和正确汇总数周记录这两种能力。",
+          "related": [
+            "hearts",
+            "phia"
+          ],
+          "sources": [
+            {
+              "label": "LifeAgentBench: Benchmarking LLMs for Long-Horizon, Cross-Dimensional Lifestyle Health Reasoning",
+              "url": "https://arxiv.org/abs/2601.13880"
+            }
+          ]
+        },
+        {
+          "id": "sleep2vec",
+          "date": "2026-02",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
+          "name": "sleep2vec",
+          "title": "九种夜间模态任意子集可用的睡眠基础模型",
+          "question": "多导睡眠仪、床旁监护和可穿戴设备采到的夜间信号组合各不相同，传感器还常常掉线，怎样用一个模型统一处理？",
+          "method": "在 5 个 NSRR 队列（SHHS、WSC、MrOS、MESA、HSP）的 42,249 晚、30,852 名受试者、九种模态（EEG、EOG、EMG、ECG、IBI、SpO2、气流、胸腹呼吸等）上做跨模态对比对齐；DASH-InfoNCE 按人口学、年龄、采集中心和历史信息给负样本加权，减少队列捷径。SHHS 全通道睡眠分期准确率 88.6%、κ 0.84（SleepFM 86.7%、0.81）；只用 IBI 与呼吸时 83.0%（SleepFM 79.7%，SleepFounder 80.9%）；在未参与训练的 APPLES 队列上同样领先。模型 63.5M–238.2M 参数，首次给出夜间生理信号随模态数量和模型规模的尺度规律。",
+          "reading": "睡眠模型从“固定通道组合”走向“任意子集可用”，直接对应只有心搏和呼吸的低负担设备；同时把“负样本里的混杂因素”显式写进对比目标。",
+          "related": [
+            "sleepfm"
+          ],
+          "sources": [
+            {
+              "label": "sleep2vec: Unified Cross-Modal Alignment for Heterogeneous Nocturnal Biosignals",
+              "url": "https://arxiv.org/abs/2602.13857"
+            },
+            {
+              "label": "ICLR 2026 论文集",
+              "url": "https://proceedings.iclr.cc/paper_files/paper/2026/hash/bbbd6d915cb90be21c1254a82d45cedd-Abstract-Conference.html"
+            }
+          ]
+        },
         {
           "id": "hearts",
           "date": "2026-02",
-          "topic": "方法评测",
+          "topic": "Agent",
+          "kind": "论文",
           "name": "HEARTS",
           "title": "检验语言模型能否读懂健康时间序列",
+          "question": "LLM 读健康时序到底行不行？",
           "method": "HEARTS 汇集了 16 个数据集，考察模型识别信号、推断状态和进行多步时间推理的能力。被测语言模型整体落后于专门模型，任务的时间关系越复杂，表现越差。",
           "reading": "健康助手的回答可以很流畅。要知道它是否读对了数据，可以单独检验它能否找出变化发生的时间、顺序和幅度。",
           "related": [
-            "phia"
+            "phia",
+            "health-llm",
+            "opentslm"
           ],
-          "source": "HEARTS: Benchmarking LLM Reasoning on Health Time Series",
-          "url": "https://arxiv.org/abs/2603.06638"
+          "sources": [
+            {
+              "label": "HEARTS: Benchmarking LLM Reasoning on Health Time Series",
+              "url": "https://arxiv.org/abs/2603.06638"
+            }
+          ]
+        },
+        {
+          "id": "apple-embridge",
+          "date": "2026-03",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
+          "name": "EMBridge",
+          "title": "肌电与姿态的跨模态桥接（ICLR 2026）",
+          "question": "苹果此前的肌电–姿态直接对齐（CPEP）还不够，肌电和姿态之间的模态鸿沟怎样进一步缩小？",
+          "method": "在此前直接对齐（CPEP）的基础上加入 Q-Former、掩码姿态重建损失，以及对齐两个嵌入空间相对几何的“社群感知软对比”目标；在分布内和未见手势分类上均优于所有基线。论文自称是首个从可穿戴肌电实现零样本手势分类的跨模态表征学习框架。",
+          "reading": "苹果肌电线从研讨会论文进入主会；“软对比、对齐相对几何”与 RelCon 的相对对比思路相通。",
+          "related": [
+            "meta-neuralband",
+            "meta-emg"
+          ],
+          "sources": [
+            {
+              "label": "EMBridge: Enhancing Gesture Generalization from EMG Signals through Cross-Modal Representation Learning",
+              "url": "https://openreview.net/forum?id=LqrWNdceum"
+            },
+            {
+              "label": "Apple ML Research",
+              "url": "https://machinelearning.apple.com/research/embridge"
+            }
+          ]
+        },
+        {
+          "id": "beyond-static",
+          "date": "2026-03",
+          "topic": "生理世界基础模型",
+          "kind": "论文",
+          "name": "Beyond Static Encoders",
+          "title": "短窗口的特征能回答长期健康问题吗？",
+          "method": "这篇立场论文梳理了静态编码器在长期监测中的局限，讨论怎样让模型利用不断积累的个人历史、环境和状态变化。",
+          "reading": "可以把它作为读世界模型论文前的问题清单。检验长期推理能力时，数据跨度、预测目标和可用上下文都需要交代。",
+          "related": [
+            "wbm",
+            "sensorwm"
+          ],
+          "sources": [
+            {
+              "label": "Wearable Foundation Models Should Go Beyond Static Encoders",
+              "url": "https://arxiv.org/abs/2603.19564"
+            }
+          ]
+        },
+        {
+          "id": "sleepjepa",
+          "date": "2026-04",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
+          "name": "SleepJEPA",
+          "title": "在潜空间预测整夜睡眠，估计 15 年疾病风险",
+          "question": "居家多导睡眠数据量大但与远期疾病的关系不清楚，换成潜空间预测目标能否学到更有预后价值的整夜表征？",
+          "method": "用联合嵌入预测架构（JEPA）在潜空间学习整夜多通道居家睡眠表征；训练、验证与测试共用 55,518 次睡眠研究、422,035 小时信号。论文称可估计 1–15 年内 10 种疾病的累计风险（如心血管死亡 iAUC15 = 0.83、充血性心衰 0.85），在独立队列上复现，并在所有结局上优于 SleepFM 等睡眠基础模型。",
+          "reading": "预训练目标从对比与重建转向潜空间预测，并且直接以远期疾病风险检验表征。对象是居家多导睡眠而非消费级手表。",
+          "related": [
+            "sleepfm"
+          ],
+          "sources": [
+            {
+              "label": "SleepJEPA: Learning the latent world of sleep with at-home sleep data to estimate disease risk",
+              "url": "https://doi.org/10.64898/2026.03.20.26348834"
+            }
+          ]
+        },
+        {
+          "id": "ac-jepa",
+          "date": "2026-04",
+          "topic": "生理世界基础模型",
+          "kind": "论文",
+          "name": "动作条件心电 JEPA",
+          "title": "动作条件的心电动力学",
+          "question": "“同一病人的不同视图应当相似”这一目标，会不会压制模型本该发现的病理变化？",
+          "method": "论证不变性目标会抹去短暂的病理变化；改用动作条件的 JEPA 世界模型，把疾病发生视为作用在病人潜状态上的转移向量，在 MIMIC-IV-ECG 上预测发病后的心电状态。论文报告低资源下比监督学习高 0.05 以上 AUROC。",
+          "reading": "把同一个人的记录压缩到相近位置，有助于识别稳定特征，却可能掩盖病情变化。这里的条件是观察到的发病事件，不能像运动安排那样由研究者主动指定。",
+          "related": [
+            "clocs",
+            "apple-iclr24",
+            "sleepjepa"
+          ],
+          "sources": [
+            {
+              "label": "Beyond Patient Invariance: Learning Cardiac Dynamics via Action-Conditioned JEPAs",
+              "url": "https://arxiv.org/abs/2604.22618"
+            }
+          ]
+        },
+        {
+          "id": "healthformer",
+          "date": "2026-04",
+          "topic": "生理世界基础模型",
+          "kind": "论文",
+          "name": "HealthFormer",
+          "title": "生成式多模态生理轨迹与干预模拟",
+          "question": "人的健康如何随时间变化？为什么不同的人对同一干预反应不同？",
+          "method": "在 1.5 万名深度表型参与者、7 个领域 667 项测量（含 CGM、睡眠、可穿戴生理）上训练 decoder-only 模型，预测个体轨迹；在营养干预试验中以干预为条件预测 6 个月的生物标志物变化。",
+          "reading": "从 GluFormer 的单一参数，扩展到多系统的联合生成，并明确提出“在电脑里模拟干预”。世界模型纲在这里有了清晰的形态。",
+          "related": [
+            "gluformer"
+          ],
+          "sources": [
+            {
+              "label": "Simulating clinical interventions with a generative multimodal model of human physiology (HealthFormer)",
+              "url": "https://arxiv.org/abs/2604.27899"
+            }
+          ]
+        },
+        {
+          "id": "xmae",
+          "date": "2026-05",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
+          "name": "xMAE",
+          "title": "利用 ECG→PPG 时序关系的预训练",
+          "question": "多数多模态自监督把 ECG 和 PPG 当作可互换的视图，忽略了“电活动在前、外周脉搏在后”的方向性。",
+          "method": "用同步的 ECG–PPG 做掩码跨模态重建，把两者的时序关系作为训练期约束；约 340 万段、9.4k 小时，推理时只用 PPG。",
+          "reading": "跨模态脚手架开始尊重生理机制：不是简单对齐，而是学“谁先谁后”。论文报告在 19 项任务中的 15 项优于单模态与多模态基线。",
+          "related": [
+            "anyppg"
+          ],
+          "sources": [
+            {
+              "label": "Physiology-Aware Masked Cross-Modal Reconstruction for Biosignal Representation Learning (xMAE)",
+              "url": "https://research.samsung.com/blog/Respecting-Underlying-Biosignal-Structure-Cross-Biosignal-Pretraining-for-Wearable-Health-AI"
+            },
+            {
+              "label": "arXiv",
+              "url": "https://arxiv.org/abs/2605.00973"
+            },
+            {
+              "label": "代码",
+              "url": "https://github.com/hzhou3/xMAE"
+            },
+            {
+              "label": "三星新闻稿 2026-08-14（健康基础模型）",
+              "url": "https://samsungmobilepress.com/articles/samsung-research-biosignals-health-insights-foundation-models"
+            },
+            {
+              "label": "三星新闻稿 2026-08-14：From Biosignals to Health Insights",
+              "url": "https://news.samsung.com/global/from-biosignals-to-health-insights-samsung-researchs-work-on-health-foundation-models"
+            }
+          ]
+        },
+        {
+          "id": "wavesfm",
+          "date": "2026-05",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
+          "name": "WavesFM",
+          "title": "多日原始波形的层级模型",
+          "question": "波形模型只看短片段，行为模型只看粗特征。能否兼得波形细节与多日动态？",
+          "method": "两阶段自监督：先在 32.4 万人、680 万小时 PPG 与加速度上训练短波形编码器，再在 1 万人、530 万小时数据上训练跨多日的时序编码器；在 58 项人口学、生活方式、疾病与用药任务上评测。",
+          "reading": "谷歌从分钟级指标回到原始波形，用层级结构保留多日动态，补上 LSM 系列放弃的波形细节。苹果从波形走向行为（WBM），谷歌从指标回到波形，两家在“两层兼得”上会合。",
+          "related": [
+            "lsm2"
+          ],
+          "sources": [
+            {
+              "label": "WavesFM: Hierarchical Representation Learning for Longitudinal Wearable Sensor Waveforms",
+              "url": "https://arxiv.org/abs/2605.09173"
+            }
+          ]
+        },
+        {
+          "id": "normwear-wm",
+          "date": "2026-05",
+          "topic": "生理世界基础模型",
+          "kind": "论文",
+          "name": "NormWear-2",
+          "title": "信号级的生理世界模型",
+          "question": "现有生理模型多做静态分类或短时预测，长时程、受干预影响的信号级预测几乎空白。",
+          "method": "把多变量生理信号和临床干预变量编码到同一潜空间，作为动力学系统联合演化；按动力学状态多样性平衡预训练语料；在健身规划、透析、糖尿病管理、术中监测等场景评测。",
+          "reading": "世界模型的思路落到原始信号层，而不只是分钟、天级参数，并且显式建模干预变量。",
+          "related": [
+            "normwear"
+          ],
+          "sources": [
+            {
+              "label": "Toward World Modeling of Physiological Signals with Chaos-Theoretic Balancing and Latent Dynamics (NormWear-2)",
+              "url": "https://arxiv.org/abs/2605.15465"
+            }
+          ]
+        },
+        {
+          "id": "ecg-wm",
+          "date": "2026-05",
+          "topic": "生理世界基础模型",
+          "kind": "论文",
+          "name": "ECG-WM",
+          "title": "给药后心电的世界模型",
+          "question": "ECG 模型擅长诊断，却不会回答“用了这个药，心电会怎样变”。",
+          "method": "把生理常微分方程先验经能量正则融入潜扩散动力学，模拟给药等干预后的 ECG 轨迹，并利用扩散采样的随机性评估干预风险及其不确定性。",
+          "reading": "世界模型落到单一器官信号上：动作是药物，状态是心电，机理先验用来抑制生成幻觉。思路上接近苹果 2020 年“机理模型 + 学习”的混合路线。",
+          "related": [
+            "p-miller2020",
+            "ac-jepa"
+          ],
+          "sources": [
+            {
+              "label": "ECG-WM: A Physiology-Informed ECG World Model for Clinical Intervention Simulation",
+              "url": "https://arxiv.org/abs/2605.17580"
+            }
+          ]
+        },
+        {
+          "id": "ecg-scaling",
+          "date": "2026-05",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
+          "name": "心电预训练尺度律",
+          "title": "哪些心电预训练任务能从更大规模中受益？",
+          "question": "ECG 模型加大参数或数据并不总能带来下游提升，尺度律在心电上成立吗？",
+          "method": "在 230 万份 CODE 心电上预训练 120 多个模型（2 万到 2 亿参数），分开考察架构（ResNet 与 Transformer）与范式（监督与自监督）。结论：监督模型受数据瓶颈，自监督随模型与数据稳健扩展；分布外泛化时 ResNet 的参数效率高 1.3–2.5 倍，自监督的数据效率最高达 16 倍。",
+          "reading": "尺度律在心电上被系统检验，答案不是“越大越好”，而是范式与归纳偏置决定收益。",
+          "related": [
+            "lsm"
+          ],
+          "sources": [
+            {
+              "label": "How Do Electrocardiogram Models Scale?",
+              "url": "https://arxiv.org/abs/2605.17276"
+            }
+          ]
+        },
+        {
+          "id": "glucofm",
+          "date": "2026-05",
+          "topic": "生理参数基础模型",
+          "kind": "论文",
+          "name": "GlucoFM",
+          "title": "双流 CGM 基础模型，分开慢趋势与短时波动",
+          "question": "怎样同时保留一天的血糖基线和餐后几小时的波动？",
+          "method": "把每天对齐到 24 小时、5 分钟网格并保留缺失掩码；双流编码器把慢变的血糖趋势和短时偏离分开；在潜空间做掩码上下文预测和逐小时动态预测，不重建原始读数。在 477 名受试者、109,066 小时 CGM 上预训练；4 个队列、7 项表型任务（共 14 组评测）中，平均 PR-AUC 比最好的 CGM 专用基础模型高 4.1 个点（54.7 → 58.8）；博客另称比同语料训练的最佳 GluFormer 变体高 5.8 个点。餐后 2 小时血糖轨迹预测 MAE 21.88 mg/dL（最佳基线 22.90）。",
+          "reading": "血糖模型从“预测下一个读数”（GluFormer）转向 JEPA 式潜空间预测加显式的多时间尺度结构；同一团队 2026-05-01 先发表了 CGM-JEPA。",
+          "related": [
+            "cgmformer",
+            "cgm-jepa",
+            "gluformer"
+          ],
+          "sources": [
+            {
+              "label": "GlucoFM: A Dual-Stream Foundation Model for Continuous Glucose Monitoring",
+              "url": "https://arxiv.org/abs/2605.30865"
+            },
+            {
+              "label": "谷歌研究博客 2026-08-26",
+              "url": "https://research.google/blog/glucofm-foundation-model-for-continuous-glucose-monitoring/"
+            },
+            {
+              "label": "前作：CGM-JEPA（arXiv 2026-05-01）",
+              "url": "https://arxiv.org/abs/2605.00933"
+            }
+          ]
         },
         {
           "id": "sensorfm",
           "date": "2026-05",
-          "topic": "表征学习",
+          "topic": "生理参数基础模型",
+          "kind": "论文",
           "name": "SensorFM",
           "title": "把大规模预训练的指标特征交给健康助手",
+          "question": "分钟级可穿戴基础模型继续扩大规模，下游健康任务还会继续变好吗？",
           "method": "研究者在约 500 万人的可穿戴记录上预训练，在 35 项健康预测任务上测试。随后把基于这些特征训练的预测器接入健康助手，并请临床人员评价回答。",
           "reading": "这里可以看清两个组件的接口。传感器模型提供预测结果，语言模型结合上下文解释结果。两者的表现可以分别评估。",
           "related": [
             "lsm",
-            "pha"
+            "pha",
+            "lsm2"
           ],
-          "source": "Towards a General Intelligence and Interface for Wearable Health Data",
-          "url": "https://arxiv.org/abs/2605.22759",
-          "extra": {
-            "label": "团队研究页",
-            "url": "https://research.google/blog/sensorfm-towards-a-general-intelligence-and-interface-for-wearable-health-data/"
-          }
+          "sources": [
+            {
+              "label": "Towards a General Intelligence and Interface for Wearable Health Data",
+              "url": "https://arxiv.org/abs/2605.22759"
+            },
+            {
+              "label": "团队研究页",
+              "url": "https://research.google/blog/sensorfm-towards-a-general-intelligence-and-interface-for-wearable-health-data/"
+            }
+          ]
+        },
+        {
+          "id": "vitalagent",
+          "date": "2026-05",
+          "topic": "Agent",
+          "kind": "论文",
+          "name": "VitalAgent",
+          "title": "让健康助手持续跟踪信号变化",
+          "method": "系统将长期生理记录保存在可查询的记忆中，调用工具分析心电和脉搏波。VitalBench 分别评估用户提问时的回答和持续监测中的提醒。",
+          "reading": "长期助手需要在不同时间点重新找到相关波形。这里可以观察记忆、信号计算和触发提醒如何分别接受评测。",
+          "related": [
+            "phia",
+            "lifeagentbench"
+          ],
+          "sources": [
+            {
+              "label": "VitalAgent: A Tool-Augmented Agent for Reactive and Proactive Physiological Monitoring over Wearable Health Data",
+              "url": "https://arxiv.org/abs/2605.29483"
+            }
+          ]
+        },
+        {
+          "id": "cgm-jepa",
+          "date": "2026-05",
+          "topic": "生理参数基础模型",
+          "kind": "论文",
+          "name": "CGM-JEPA",
+          "title": "遮住一段血糖记录，预测它的隐含特征",
+          "method": "研究者用 228 人的连续血糖读数预训练模型，让模型预测被遮住片段的特征，并用血糖分布提供另一种观察角度。在两个小型临床队列中检验了迁移效果。",
+          "reading": "与 GluFormer 对读，可以区分预测下一次血糖读数和学习可跨测量条件复用的特征。",
+          "related": [
+            "gluformer",
+            "glucofm"
+          ],
+          "sources": [
+            {
+              "label": "CGM-JEPA: Learning Consistent Continuous Glucose Monitor Representations via Predictive Self-Supervised Pretraining",
+              "url": "https://arxiv.org/abs/2605.00933"
+            }
+          ]
+        },
+        {
+          "id": "openmhc",
+          "date": "2026-06",
+          "topic": "生理参数基础模型",
+          "kind": "数据资源",
+          "name": "OpenMHC",
+          "title": "十年 MyHeart Counts 数据开放",
+          "question": "怎样让独立团队在相同的长期可穿戴记录上比较模型？",
+          "method": "发布 MyHeart Counts 研究 App 十年数据：11,894 名参与者、6,000 多万小时、19 个传感通道、最多 169 个关联变量；同时开源近期可穿戴基础模型的实现，建立下游预测、缺失插补、未来预测三类基准。",
+          "reading": "研究者可申请取得长期可穿戴记录，并复用公开的训练和评测代码。不同模型由此可以在同一队列上比较。",
+          "related": [
+            "lsm",
+            "p-ahms2019"
+          ],
+          "sources": [
+            {
+              "label": "OpenMHC: Accelerating the Science of Wearable Foundation Models",
+              "url": "https://arxiv.org/abs/2607.16235"
+            },
+            {
+              "label": "项目页",
+              "url": "https://myheartcounts.stanford.edu/openmhc"
+            }
+          ]
+        },
+        {
+          "id": "apple-passport",
+          "date": "2026-06",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
+          "name": "Device Passport",
+          "title": "跨设备布局迁移",
+          "question": "新设备的传感器布局不同，每种布局都缺少大数据，预训练模型怎样迁移？",
+          "method": "研究预训练与下游布局差异很大时各种通道嵌入的表现，提出学习专家和混合方式的新通道嵌入。",
+          "reading": "“基础模型能否跨设备”从数据问题变成架构问题。对拥有多代硬件的厂商来说，这决定了一次预训练能用多久。",
+          "related": [
+            "apple-accel",
+            "biot",
+            "biofame"
+          ],
+          "sources": [
+            {
+              "label": "Device Passport: Enabling Spatio-Temporal Pretrained Models to Generalize Across Input Layouts",
+              "url": "https://machinelearning.apple.com/research/device-passport-input-layouts"
+            },
+            {
+              "label": "arXiv 2607.00249",
+              "url": "https://arxiv.org/abs/2607.00249"
+            }
+          ]
+        },
+        {
+          "id": "weqa",
+          "date": "2026-06",
+          "topic": "Agent",
+          "kind": "论文",
+          "name": "WEQA",
+          "title": "按用户问题选择合适的分析工具",
+          "method": "系统先为问题制定执行计划，再选择传感器分析工具或专用模型，最后利用外部知识审核回答。评测覆盖四个开放可穿戴数据集。",
+          "reading": "比较 PHIA、PHA 与 WEQA，能分别看到代码计算、角色分工和按问题选择工具的作用。",
+          "related": [
+            "phia",
+            "pha",
+            "vitalagent"
+          ],
+          "sources": [
+            {
+              "label": "WEQA: Wearable hEalth Question Answering with Query-Adaptive Agentic Reasoning",
+              "url": "https://arxiv.org/abs/2606.18147"
+            }
+          ]
+        },
+        {
+          "id": "stepfm",
+          "date": "2026-07",
+          "topic": "生理参数基础模型",
+          "kind": "论文",
+          "name": "StepFM",
+          "title": "只用步数的基础模型",
+          "question": "基础模型一定要高频原始信号吗？最普及、最隐私友好的步数够不够？",
+          "method": "只用步数：在 1.41 亿个分钟级步数观测上预训练 340 万参数的模型，迁移到 20 多项健康风险预测任务，并跨设备、跨地区、跨新病种评测。",
+          "reading": "“层级上移”的极端情形：连心率都不用。它检验的是基础模型的收益来自信号细节，还是来自规模与时序结构。",
+          "related": [
+            "lsm"
+          ],
+          "sources": [
+            {
+              "label": "Physical activities enable scalable foundation modelling for broad-spectrum health prediction (StepFM)",
+              "url": "https://arxiv.org/abs/2607.06954"
+            }
+          ]
+        },
+        {
+          "id": "hrv-forecast",
+          "date": "2026-07",
+          "topic": "生理世界基础模型",
+          "kind": "论文",
+          "name": "可穿戴 HRV 预测基准",
+          "title": "比较通用时序模型对短期 HRV 的预测",
+          "method": "研究者用 49 名健康参与者的可穿戴 HRV 记录，比较 TimesFM、Chronos、MOIRAI 与均值、指数平滑等基线，预测窗口最长为两小时。",
+          "reading": "这项工作给出了只凭观测历史能做到什么的参照。涉及干预效果时，评估还需要记录采取了什么行动。",
+          "related": [
+            "p-timesfm",
+            "physiomtl",
+            "sensorwm"
+          ],
+          "sources": [
+            {
+              "label": "Zero-Shot Heart Rate Variability Forecasting from Consumer Wearables Using Time Series Foundation Models",
+              "url": "https://arxiv.org/abs/2607.20027"
+            }
+          ]
+        },
+        {
+          "id": "oppo-heartage",
+          "date": "2026-08",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
+          "name": "OPPO · 心脏年龄",
+          "title": "用心电引导腕部脉搏波预训练",
+          "question": "血管老化的生物标志物多依赖静息心电、影像或专门的血管检查，手表上很少。",
+          "method": "在 OPPO 中国队列（58 万余人、745 万条记录）上，用被试感知自监督加 ECG–PPG 对比对齐预训练，部署时只用 PPG；在外部 PWV 与家庭血压队列中检验心脏年龄差。",
+          "reading": "OPPO 从单任务风险评估走向基础模型式预训练，并把输出定义为“心脏年龄”这类可长期追踪的生物标志物。",
+          "related": [
+            "oppo-embc2024",
+            "anyppg",
+            "apple-iclr24",
+            "apple-ppgage"
+          ],
+          "sources": [
+            {
+              "label": "Smartwatch Photoplethysmography-Derived Heart Age via ECG-Guided Cross-Modal Pretraining as a Digital Biomarker of Vascular Aging",
+              "url": "https://arxiv.org/abs/2608.01620"
+            }
+          ]
+        },
+        {
+          "id": "google-health-guardian",
+          "date": "2026-08",
+          "topic": "生理参数基础模型",
+          "kind": "产品案例",
+          "name": "Health Guardian",
+          "title": "谷歌把健康基础模型做成月度趋势功能",
+          "question": "手表能否在没有袖带、没有抽血的情况下，长期提示血压、代谢和睡眠呼吸的变化？",
+          "method": "谷歌称，月度报告中的血压、胰岛素抵抗和睡眠呼吸趋势使用了在授权传感器记录上训练的健康基础模型，并与临床参考测量作过比较。佩戴约一个月后，用户可获得首份趋势报告。",
+          "reading": "官方资料确认月度趋势使用了健康基础模型，但没有给出具体模型名称。可结合 SensorFM 和 WEAR-ME，比较研究任务与产品呈现的指标。",
+          "related": [
+            "sensorfm",
+            "ir-wearme"
+          ],
+          "sources": [
+            {
+              "label": "Health Guardian：血压趋势、胰岛素抵抗趋势、睡眠呼吸质量趋势（Pixel Watch 5）",
+              "url": "https://blog.google/products-and-platforms/devices/pixel/pixel-watch-5/"
+            },
+            {
+              "label": "Google Health 帮助中心：Health Guardian",
+              "url": "https://support.google.com/googlehealth/answer/18538590?hl=en"
+            },
+            {
+              "label": "2026-10-12 扩展到 Fitbit Air/Edge",
+              "url": "https://blog.google/products-and-platforms/products/google-health/fitbit-google-health-updates/"
+            },
+            {
+              "label": "谷歌博客：Health Guardian features on Pixel and Fitbit",
+              "url": "https://blog.google/products-and-platforms/products/google-health/pixel-watch-health-guardian/"
+            }
+          ]
+        },
+        {
+          "id": "sensori",
+          "date": "2026-08",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
+          "name": "Sensori",
+          "title": "一天的腕部运动 → 全表型疾病",
+          "question": "腕部加速度通常被压缩成几个行为指标，原始的 24 小时运动里还藏着多少健康信息？",
+          "method": "在英国、中国、美国四个人群队列（122,640 人、683,617 人日）的 24 小时原始三轴腕部加速度上自监督训练；与常见临床协变量合用时，102 种现患疾病中 52 种、87 种新发疾病中 26 种的预测显著改善，神经与精神疾病收益最大。",
+          "reading": "牛津大数据研究所从 2024 年的活动识别预训练，走到“一天的运动 → 全表型疾病风险”，加速度模型的目标从识别动作变成刻画健康。",
+          "related": [
+            "oxford-ssl"
+          ],
+          "sources": [
+            {
+              "label": "Learning Human Health and Diseases from 24-hour Wrist Movement (Sensori)",
+              "url": "https://arxiv.org/abs/2608.29494"
+            }
+          ]
+        },
+        {
+          "id": "pwm-transitions",
+          "date": "2026-08",
+          "topic": "生理世界基础模型",
+          "kind": "论文",
+          "name": "Physiological World Models",
+          "title": "把一次事件前后的身体状态成对记录",
+          "method": "这篇框架论文提出记录事件前状态、行为或干预、环境、随后轨迹及数据质量，并据此设计状态预测和干预规划等任务。",
+          "reading": "它提供的是组织数据和设计验证的方法。阅读报告实测结果的世界模型时，可以据此检查事件、观测和结局是否对齐。",
+          "related": [
+            "healthformer",
+            "rethink-wm"
+          ],
+          "sources": [
+            {
+              "label": "Physiological World Models for Human State Transitions",
+              "url": "https://arxiv.org/abs/2608.15309"
+            }
+          ]
+        },
+        {
+          "id": "femwear",
+          "date": "2026-08",
+          "topic": "生理参数基础模型",
+          "kind": "论文",
+          "name": "FemWear",
+          "title": "把通用指标表征适配到女性健康任务",
+          "method": "研究者冻结已预训练的可穿戴编码器，只训练少量适配参数，在周期、症状和睡眠等任务上比较迁移效果。严格按参与者留出的复核中，各项改进并不一致。",
+          "reading": "研究专门人群时，平均表现和新参与者的表现都值得看。它也用 OpenMHC 检查模型在适配后保留了多少原有能力。",
+          "related": [
+            "openmhc",
+            "wbm"
+          ],
+          "sources": [
+            {
+              "label": "FemWear: A Parameter-Efficient Wearable Foundation Model for Women's Health",
+              "url": "https://arxiv.org/abs/2608.08244"
+            }
+          ]
+        },
+        {
+          "id": "sleepfm2",
+          "date": "2026-09",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
+          "name": "SleepFM-2",
+          "title": "200 万小时睡眠迁移到腕部",
+          "question": "在临床多导睡眠图上学到的生理表征，能否迁移到更便宜的可穿戴传感器？",
+          "method": "在 26 个队列的 282,511 份多导睡眠图（235,865 份用于预训练，超过 200 万小时）上训练；冻结编码器可迁移到清醒 EEG、头带与耳内 EEG、腕部 PPG 和加速度。结合年龄、性别、BMI，188 个后续病历表型达到预设标准。",
+          "reading": "睡眠模型反过来服务可穿戴：临床信号上学到的表征迁移到腕部 PPG 和加速度，是“贵模态教便宜模态”的另一种形态。",
+          "related": [
+            "sleepfm"
+          ],
+          "sources": [
+            {
+              "label": "Learning transferable human physiology from two million hours of sleep with SleepFM-2",
+              "url": "https://arxiv.org/abs/2609.06849"
+            }
+          ]
+        },
+        {
+          "id": "soter",
+          "date": "2026-09",
+          "topic": "生理世界基础模型",
+          "kind": "论文",
+          "name": "SOTER",
+          "title": "在不规则采样时刻生成多通道生理轨迹",
+          "method": "模型分别处理通道间关系、不同频段和连续时间的状态变化。作者在同一套预训练权重上评估了零样本预测、缺失值补全和分类。",
+          "reading": "连续时间建模使模型可以查询任意时刻的预测值。它直接处理观测轨迹，适合作为比较动作条件模型时的参照。",
+          "related": [
+            "normwear-wm",
+            "latent-temporal-flows"
+          ],
+          "sources": [
+            {
+              "label": "SOTER: A Generative Time-Series Foundation Model for Wearable Human Physiological Signals",
+              "url": "https://arxiv.org/abs/2609.16804"
+            }
+          ]
+        },
+        {
+          "id": "aether-scaling",
+          "date": "2026-10",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
+          "name": "Aether",
+          "title": "生理波形基础模型的算力最优尺度律",
+          "question": "给定预训练算力和标注病人预算，模型规模和波形小时数应该怎样分配？",
+          "method": "在 MIMIC-III 波形（398,204 小时，125 Hz、62 通道）上用掩码重建训练一百多个 2,000 万到 21 亿参数的模型（双向 Gated DeltaNet 与全注意力 3:1 混合），通过重复数据把预训练量推到最多 3,630 万“波形小时”；在 8 项 MIMIC-III 临床任务上线性探测，720M 模型全部超过 TimesFM、Chronos-Bolt、MOMENT、SOTER、NormWear 1/2 等基线。拟合包含模型规模、预训练小时和标注病人数的尺度律：算力增加 10 倍时，模型约扩大 1.2 倍、数据约增加 8.2 倍；720M 模型把预训练从 12 万小时延长到 3,630 万小时，达到同样误差所需的标注病人减少 61%。",
+          "reading": "数据来自重症监护波形，报告的累计训练时长包含重复采样。阅读尺度律时，应分别看训练用量、独立患者数与下游标注数。",
+          "related": [
+            "lsm",
+            "ecg-scaling",
+            "normwear-wm"
+          ],
+          "sources": [
+            {
+              "label": "Training and Scaling Compute-Optimal Physiological Waveform Foundation Models（Aether）",
+              "url": "https://arxiv.org/abs/2610.05649"
+            }
+          ]
         },
         {
           "id": "ppg-bench",
           "date": "2026-10",
-          "topic": "方法评测",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
           "name": "PPG-Bench",
           "title": "在相同条件下比较脉搏波模型",
+          "question": "各家 PPG 基础模型用的数据、任务、下游头和基线都不同，它们到底有多好？",
           "method": "研究者统一数据划分与评测流程，在 9 个公开数据集上比较 5 个公开模型，并加入脉率变异特征和通用时序模型作对照。",
           "reading": "在 68 种任务与适配方式的组合中，有 83.8% 的组合没有一个脉搏波专用模型能同时超过这两种对照。这个结果限定在参与比较的模型和任务上。",
           "related": [
-            "papagei"
+            "papagei",
+            "pulse-ppg",
+            "anyppg"
           ],
-          "source": "PPG-Bench: A Unified Benchmark for PPG Foundation Models",
-          "url": "https://arxiv.org/abs/2610.13435"
+          "sources": [
+            {
+              "label": "PPG-Bench: A Unified Benchmark for PPG Foundation Models",
+              "url": "https://arxiv.org/abs/2610.13435"
+            }
+          ]
+        },
+        {
+          "id": "hippt",
+          "date": "2026-10",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
+          "name": "HiPPT",
+          "title": "按证据范围对齐的 PPG–文本表征",
+          "question": "不同概念需要的波形证据范围不同（单条记录的形态 vs. 多条记录共有的背景），按记录或配对一刀切的监督不够。",
+          "method": "构建来自 20.2 万用户、400 多万条腕部 PPG 的 PPG–文本语料；结合单条记录的形态对齐、跨记录的背景对齐与波形引导的文本建模。",
+          "reading": "把语言当作“分层监督”而不只是接口，并支持年龄组、性别、BMI 的零样本画像。手表厂商的私有大数据开始与语言对齐结合。",
+          "related": [
+            "sensorlm",
+            "oppo-heartage"
+          ],
+          "sources": [
+            {
+              "label": "HiPPT: Physiology-Grounded Wearable PPG Representation Learning via Multi-Scope Text Alignment",
+              "url": "https://arxiv.org/abs/2610.14489"
+            }
+          ]
         },
         {
           "id": "rethink-wm",
           "date": "2026-10",
-          "topic": "方法评测",
+          "topic": "生理世界基础模型",
+          "kind": "论文",
           "name": "Rethinking World Models for Biosignals",
           "title": "预测有多准，能说明干预有效吗？",
+          "question": "能准确预测生理记录的模型，就能用来评估干预吗？",
           "method": "这篇方法讨论提出两个检验问题。输入的动作能否在现实中执行？有没有独立证据，说明观察到的变化由这个动作引起？作者还指出了反应延迟、外部因素和身体自身变化的影响。",
           "reading": "比较两种运动安排时，模型可以画出两条曲线。要解释它们之间的差异，还要考虑睡眠、既往状态等因素是否也随之改变。",
           "related": [
             "gluformer",
-            "sensorwm"
+            "sensorwm",
+            "normwear-wm",
+            "ecg-wm"
           ],
-          "source": "Rethinking World Models for Biosignals",
-          "url": "https://arxiv.org/abs/2610.17510"
+          "sources": [
+            {
+              "label": "Rethinking World Models for Biosignals",
+              "url": "https://arxiv.org/abs/2610.17510"
+            }
+          ]
         },
         {
           "id": "sensorwm",
           "date": "2026-11",
-          "topic": "轨迹建模",
+          "topic": "生理世界基础模型",
+          "kind": "论文",
           "name": "SensorWM",
           "title": "为不同的行为安排预测数周后的轨迹",
-          "method": "SensorWM 用约 10 万人的纵向可穿戴数据学习行为与后续指标之间的关系。研究系统给出候选行为安排，模拟之后的指标轨迹，再由健康助手生成 12 周计划。",
-          "reading": "研究比较了轨迹预测误差，也请教练评阅计划。要判断实际执行计划能带来多大健康收益，还需要观察接受干预后的结局。",
+          "question": "手表只记录了昨天做了什么。如果我多睡 30 分钟、每天快走，三个月后身体会怎样？",
+          "method": "SensorWM 用约 10 万人、超过 220 万人周的记录学习行为与后续指标的关系。系统给定两周基线，比较不同步数、睡眠和活动安排下的预测轨迹，再由健康助手写成 12 周计划。",
+          "reading": "研究分别比较轨迹预测误差和教练对计划的盲评。教练在 71.4% 的配对中更偏好使用轨迹模拟的方案。要判断实际执行后能带来多大健康收益，还需要观察接受干预后的结局。",
           "related": [
             "p-nazaret2022",
-            "rethink-wm"
+            "sensorfm",
+            "rethink-wm",
+            "diabagent"
           ],
-          "source": "Personalized health coaching via coachable health age and counterfactual wearable trajectories",
-          "url": "https://arxiv.org/abs/2611.08568",
-          "extra": {
-            "label": "团队研究页",
-            "url": "https://research.google/blog/using-wearables-to-enable-cardiovascular-kidney-metabolic-ckm-risk-profiling-for-personalized-coaching/"
-          }
+          "sources": [
+            {
+              "label": "Personalized health coaching via coachable health age and counterfactual wearable trajectories",
+              "url": "https://arxiv.org/abs/2611.08568"
+            },
+            {
+              "label": "团队研究页",
+              "url": "https://research.google/blog/using-wearables-to-enable-cardiovascular-kidney-metabolic-ckm-risk-profiling-for-personalized-coaching/"
+            },
+            {
+              "label": "配套研究：CKM 健康年龄（arXiv 2603.27787）",
+              "url": "https://arxiv.org/abs/2603.27787"
+            },
+            {
+              "label": "NeurIPS 2026 世界模型（CWM）workshop 论文，已录用：Developing World Models from Wearable Sensors（Lee & Heydari，谷歌；OpenReview 2026-10-02 发布）；在潜空间建模周级可穿戴指标，不重建原始信号",
+              "url": "https://openreview.net/forum?id=8SH3daIGHz"
+            }
+          ]
+        },
+        {
+          "id": "google-htn-nature",
+          "date": "2026-11",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
+          "name": "AI-PPG-ACC-HTN",
+          "title": "用前瞻性研究检验腕表高血压筛查",
+          "question": "无袖带手表大多只追踪相对变化、需要定期用袖带校准，能否不校准就识别持续性高血压状态？",
+          "method": "先用自监督对比学习在 2,109 名参与者、492,347 小时的 PPG 与加速度（含 BCG）波形上训练编码器，同一人的 15 秒片段相互拉近；再把多日嵌入平均成个人表征，加身高做逻辑回归。在 5 个美国中心、196 人的前瞻研究中以 24 小时动态血压为金标准：初筛灵敏度 65.8%、特异度 90.0%、PPV 80.6%，诊室初测灵敏度为 55.3%。",
+          "reading": "论文用前瞻性研究检验算法。团队另行说明这项研究为产品的血压趋势功能提供了参考，产品输出与论文中的验证任务需分别解读。",
+          "related": [
+            "apple-iclr24",
+            "google-health-guardian",
+            "apple-htn"
+          ],
+          "sources": [
+            {
+              "label": "Opportunistically Detecting Signs of Hypertension on a Consumer Smartwatch（AI-PPG-ACC-HTN）",
+              "url": "https://www.nature.com/articles/s41586-026-11336-3"
+            },
+            {
+              "label": "谷歌研究博客",
+              "url": "https://research.google/blog/detecting-signs-of-hypertension-using-wearable-sensors/"
+            }
+          ]
+        },
+        {
+          "id": "diabagent",
+          "date": "2026-11",
+          "topic": "Agent",
+          "kind": "论文",
+          "name": "DiabAgent",
+          "title": "在模拟环境里评估连续决策",
+          "method": "团队构建糖尿病模拟器与 SweetBench，把 32 类情景展开成 212 项任务。智能体多次观察状态、调用工具并根据反馈更新后续决策。",
+          "reading": "这里评估的是一连串决策在模拟患者身上产生的结果。与评价单次回答或计划文本相比，评价对象已经改变。",
+          "related": [
+            "weqa",
+            "sensorwm"
+          ],
+          "sources": [
+            {
+              "label": "DiabAgent: Toward Agentic Physiological Control",
+              "url": "https://arxiv.org/abs/2611.03601"
+            }
+          ]
         }
-      ]
+      ],
+      "summary": "SensorFM 扩展了长期指标的预训练规模，SensorWM 把行为安排作为预测条件。与这些工作对照阅读的基准和方法讨论，分别追问跨任务迁移、长期问答和干预推断能得到多少证据支持。"
     }
   ]
 }

@@ -19,7 +19,7 @@
       <div>
         <p class="years">2019 — 2026</p>
         <h1>生理基础模型</h1>
-        <p class="lead">生理基础模型先从大量记录中学习，再把学到的特征用于不同任务。同一批脉搏波，既能帮助研究心律，也能用来分析睡眠。</p>
+        <p class="lead">同一只手表可以记录逐拍的脉搏波，也可以汇总一天的心率与活动。沿着这两种输入往下读，能看到研究者怎样学习个人特征、预测身体变化，又怎样让健康助手用上这些结果。</p>
       </div>
       <figure>
         <figcaption>同一只手表，两种观察尺度 <small>示意</small></figcaption>
@@ -47,10 +47,11 @@
         <h2>研究条目</h2>
         <span id="count" role="status"></span>
       </div>
-      <p class="guide">表征学习关注哪些特征能跨任务复用，轨迹建模关注身体状态如何随时间变化。应用和评测条目记录这些能力怎样被使用和检验。</p>
-      <div class="filters" id="filters" hidden>
-        <label>研究问题<select id="topic"><option value="">全部主题</option></select></label>
-        <label>搜索<input id="search" type="search" placeholder="模型、信号或关键词"></label>
+      <div id="filters" hidden>
+        <div id="topics" role="group" aria-label="按研究方向筛选"></div>
+        <p class="guide">按时间读完整年谱，或选择一个方向，沿代表工作了解它的来龙去脉。论文、数据资源和产品案例均按各自讨论的方向归类。</p>
+        <div id="route" hidden></div>
+        <input id="search" type="search" aria-label="搜索研究条目" placeholder="搜索模型、信号或关键词">
       </div>
       <p id="status" role="status">正在读取年谱…</p>
       <noscript><p>请启用 JavaScript，或<a href="data/entries.json">阅读年谱数据</a>。</p></noscript>
@@ -66,6 +67,7 @@
         <span class="entry-heading"><span class="entry-name"></span><strong></strong></span>
       </summary>
       <div class="entry-body">
+        <p class="question"></p>
         <p class="method"></p>
         <p class="reading"><b>编者解读</b> <span></span></p>
         <p class="sources"></p>

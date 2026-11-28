@@ -23,14 +23,15 @@ def check_url(url):
 
 def validate(data):
     topics = data["topics"]
-    require(topics and all(topics.values()), "缺少研究主题或释义")
+    require(set(topics) == {"生理信号基础模型", "生理参数基础模型", "生理世界基础模型", "Agent"}, "研究方向不完整")
+    by_topic = {name: set() for name in topics}
     ids = set()
     references = set()
     period_ids = set()
     previous_end = ""
     for period in data["periods"]:
         pid = period["id"]
-        require(pid not in period_ids and period["title"], f"时期标识重复或缺少标题 {pid}")
+        require(pid not in period_ids and period["title"] and period["summary"], f"时期标识重复或缺少标题 {pid}")
         period_ids.add(pid)
         bounds = re.fullmatch(PERIOD_DATES, period["dates"])
         require(bounds, f"时期格式错误 {pid}")
@@ -43,20 +44,25 @@ def validate(data):
             eid = entry["id"]
             require(re.fullmatch(r"[a-z0-9-]+", eid) and eid not in ids, f"条目标识错误或重复 {eid}")
             ids.add(eid)
-            for key in ("title", "name", "method", "reading", "source"):
+            for key in ("title", "name", "method", "reading"):
                 require(isinstance(entry[key], str) and entry[key].strip(), f"{eid} 缺少 {key}")
             month = entry["date"]
             require(re.fullmatch(r"\d{4}-(?:0[1-9]|1[0-2])", month), f"{eid} 月份无效")
             require(previous_date <= month <= end, f"{eid} 超出时期或排序错误")
             previous_date = month
             require(entry["topic"] in topics, f"{eid} 主题无效")
-            check_url(entry["url"])
-            if "extra" in entry:
-                require(entry["extra"]["label"], f"{eid} 缺少补充链接名称")
-                check_url(entry["extra"]["url"])
+            by_topic[entry["topic"]].add(eid)
+            require(entry["kind"] in {"论文", "数据资源", "产品案例"}, f"{eid} 条目类型无效")
+            require(entry["sources"], f"{eid} 缺少来源")
+            for source in entry["sources"]:
+                require(source["label"], f"{eid} 来源缺少名称")
+                check_url(source["url"])
             related = entry["related"]
             require(isinstance(related, list) and eid not in related, f"{eid} 对照条目无效")
             references.update(related)
+    for name, info in topics.items():
+        require(info["description"] and info["path"], f"{name} 缺少导读或推荐顺序")
+        require(set(info["path"]) <= by_topic[name], f"{name} 推荐条目与方向不符")
     require(ids, "年谱缺少条目")
     require(references <= ids, f"对照阅读引用不存在 {references - ids}")
     return len(ids)
