@@ -1,25 +1,28 @@
-# 生理基础模型 · 思想年谱
+# 生理基础模型 · 研究年谱
 
-按时间梳理 2019–2026 年生理基础模型的公开进展，附原文链接和编者解读。[在线阅读](https://waylongo.github.io/physio-fm-history/)
+从心电、脉搏波到长期行为记录，按时间梳理生理基础模型的代表研究。每项工作都有方法简介、编者解读、原文链接，以及可对照阅读的条目。[在线阅读](https://waylongo.github.io/physio-fm-history/)
 
-## 本地预览
+## 内容取舍
 
-在仓库根目录运行以下命令，然后打开 <http://localhost:8000/>。
+条目按主要研究问题分为表征学习、轨迹建模、任务应用和方法评测。波形与汇总指标描述的是输入，同一种输入可以服务于不同问题。早期的专用模型为后来的基础模型提供参照。产品案例只收录有技术或验证文件、能说明模型用法的工作。
 
-```bash
+## 本地阅读
+
+在仓库根目录启动静态服务器，然后打开 <http://localhost:8000/>。
+
+```sh
 python3 -m http.server 8000
 ```
 
-## 更新数据
+## 维护
 
-- [`data/entries.json`](data/entries.json) 保存年谱条目和原文链接。
-- [`data/meta.json`](data/meta.json) 定义年谱的时期、分类和导读。
-- [`data/sources-extra.json`](data/sources-extra.json) 收录未列入年谱的补充来源。
+- [data/entries.json](data/entries.json) 保存主题、时期与条目。按公开月份排序，保留已有条目的 `id`，以便已分享的链接继续有效。
+- [index.html](index.html) 定义页面和条目模板。[css/style.css](css/style.css) 控制排版，[js/app.js](js/app.js) 读取年谱、筛选条目并处理站内跳转。
 
-编辑 JSON 后，从仓库根目录运行校验。
+添加条目时，在对应时期写明研究方法、编者解读和一手来源。`related` 使用条目 ID，表示可比较的工作。需要区分预印本与正式版本时，用 `extra` 添加第二个来源。
 
-```bash
+运行校验以检查月份、主题、来源链接格式和站内引用。另可通过 `PRIVATE_TERMS` 指定仓库外的私有词表，每行一项。
+
+```sh
 python3 scripts/validate.py
 ```
-
-如需检查私有关键词，将词表存放在仓库外，并在运行校验时用 `PRIVATE_TERMS` 指定其路径。
