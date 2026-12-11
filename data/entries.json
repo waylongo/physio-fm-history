@@ -2458,6 +2458,126 @@
               "url": "https://arxiv.org/abs/2611.03601"
             }
           ]
+        },
+        {
+          "id": "but-cgm",
+          "date": "2026-11",
+          "topic": "生理世界基础模型",
+          "kind": "数据资源",
+          "name": "BUT CGM",
+          "title": "对齐日常餐食、活动与血糖轨迹",
+          "question": "把餐食和活动作为血糖轨迹的预测条件时，有没有同一人日常生活中的多模态记录可供检验？",
+          "method": "PhysioNet 公开了 60 名以经常运动的健康成人为主的参与者在自由生活中连续约 10 天的记录，包含连续血糖、单导联心电、加速度、睡眠及带时间戳的饮食日志，并附心肺运动试验结果。日期按人平移，保留个人记录内部的时间对齐。",
+          "reading": "可以在同一人的多次餐食中比较只看既往血糖与加入行为记录的预测。样本以健康成人为主，餐食和活动也由参与者自行选择，结果要结合人群与记录方式解读。",
+          "related": [
+            "gluformer",
+            "cgm-jepa",
+            "sensorwm"
+          ],
+          "sources": [
+            {
+              "label": "Brno University of Technology Continuous Glycaemia, ECG, Activity and Food Intake Database（PhysioNet v1.0.0）",
+              "url": "https://physionet.org/content/but-cgm/1.0.0/"
+            }
+          ]
+        },
+        {
+          "id": "charm",
+          "date": "2026-11",
+          "topic": "生理参数基础模型",
+          "kind": "论文",
+          "name": "CHARM",
+          "title": "用月经周期阶段监督夜间指标表征",
+          "question": "用卵泡期和黄体期做训练信号，能否学到可迁移到围绝经期等任务的表征？",
+          "method": "团队从 38,064 名戒指用户的约 831 万人日记录中划出有月经周期记录的人群训练编码器。模型读入 90 天的夜间皮温、呼吸率及心率相关指标，用因果时序卷积重建被遮住的整路指标，同时区分卵泡期和黄体期。冻结编码器后，团队另用未参与预训练的人群评估围绝经期、绝经等任务。",
+          "reading": "和 FemWear 对照读，可以比较通用预训练与生理阶段监督分别带来多少标注效率。阶段标签有时靠日历推定，下游状态多靠自报，跨设备验证和独立临床标签会影响这些结果的解释。",
+          "related": [
+            "femwear",
+            "sensorfm"
+          ],
+          "sources": [
+            {
+              "label": "Cycle-phase supervision improves transferable physiological representations from wearable data for women's health（作者原文）",
+              "url": "https://tryterra.co/research/papers/cycle-phase-supervision-wearable-representations-womens-health.pdf"
+            },
+            {
+              "label": "Terra Research 发布页",
+              "url": "https://tryterra.co/research"
+            }
+          ]
+        },
+        {
+          "id": "carmen",
+          "date": "2026-11",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
+          "name": "CARMEN",
+          "title": "用十种心肺波形训练同一个编码器",
+          "question": "手术室和重症监护的波形组合随病人和设备而变，能否用同一个编码器处理这些记录？",
+          "method": "模型在约 227 万通道小时的十种波形上预训练，包含心电、脉搏波、动脉压和呼吸机波形。先用单通道记录做掩码重建和短时预测，再加入同一病人同步记录做跨通道重建。归一化时将局部信号水平和尺度作为条件传入模型，冻结编码器后在韩国和美国队列的 19 项任务上训练线性预测头。",
+          "reading": "血压波形的绝对水平本身就关系到低血压判断。读归一化消融时，可以再看移除次要通道后的表现，区分模型从绝对水平和同步波形中各学到了什么。",
+          "related": [
+            "aether-scaling",
+            "xmae",
+            "anyppg"
+          ],
+          "sources": [
+            {
+              "label": "A Cardiorespiratory Foundation Model Pretrained on Ten Physiological Signals for Perioperative and Critical Care",
+              "url": "https://arxiv.org/abs/2611.15004v2"
+            },
+            {
+              "label": "作者代码与权重入口",
+              "url": "https://github.com/dlcjfgmlnasa/CARMEN"
+            }
+          ]
+        },
+        {
+          "id": "lingsante-pulse",
+          "date": "2026-11",
+          "topic": "生理信号基础模型",
+          "kind": "论文",
+          "name": "LingSante-Pulse",
+          "title": "从配对不完整的多模态波形学习表征",
+          "question": "临床和穿戴设备只在部分记录中采到同样的信号，能否用一个编码器保留各类波形的形态和节律？",
+          "method": "共享编码器以信号类型为条件逐通道读取波形。训练时对齐同步信号对、重建被遮住的波形片段，并预测训练中不断重新抽样的随机特征，覆盖形态、频谱和节律。团队冻结编码器，在心电、脉搏波、脑电和肌电的 38 种任务配置上评估，另测了多模态睡眠分期和单导联心电的睡眠呼吸暂停筛查。",
+          "reading": "跨信号对齐会优先保留各通道共有的信息。论文对呼吸通道的消融和对单通道节律的测试，适合与 xMAE 对照，看看配对关系和重建目标分别给单传感器留下了什么。",
+          "related": [
+            "biot",
+            "xmae",
+            "sleepfm2"
+          ],
+          "sources": [
+            {
+              "label": "LingSante-Pulse: Unified Physiological Pretraining through Random-Feature Prediction and Cross-Modal Alignment",
+              "url": "https://arxiv.org/abs/2611.27206v2"
+            }
+          ]
+        },
+        {
+          "id": "askwearables",
+          "date": "2026-11",
+          "topic": "Agent",
+          "kind": "论文",
+          "name": "AskWearables",
+          "title": "按问题和授权提供可穿戴数据",
+          "question": "健康助手回答个人趋势问题时，能否只拿到足够回答问题的统计量？",
+          "method": "规划模型把问题转成带类型的查询，由预先实现的代码计算。独立的权限层按智能体和用途决定可返回的最粗粒度，并附可审计的回执。作者用合成记录和 PHIA 基准，与直接提供原始记录和开放查询工具的做法比较。",
+          "reading": "在 PHIA 上，系统更常拒答超出授权范围的问题，可回答问题的准确率也有所下降。读这类评测时可以同时记录两项指标，观察收紧数据访问后丢掉了哪些原本答得出的问题。",
+          "related": [
+            "phia",
+            "weqa"
+          ],
+          "sources": [
+            {
+              "label": "AskWearables: Computed, Minimum-Necessary Context for AI Agents over Personal Wearable Data",
+              "url": "https://arxiv.org/abs/2611.36646v1"
+            },
+            {
+              "label": "作者代码与评测材料",
+              "url": "https://github.com/Sports-Vision-Inc/askwearables"
+            }
+          ]
         }
       ],
       "summary": "SensorFM 扩展了长期指标的预训练规模，SensorWM 把行为安排作为预测条件。与这些工作对照阅读的基准和方法讨论，分别追问跨任务迁移、长期问答和干预推断能得到多少证据支持。"
